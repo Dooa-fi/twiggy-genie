@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { generateId } from "ai";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -33,7 +34,7 @@ const tool = z.object({
 // Indus maps this single text field into the agent prompt across all tool schemas.
 function reply(data: Record<string, unknown>) {
   let result = JSON.stringify(data);
-  if (Array.isArray(data.orders) && !data.orders.length) result = "No past orders for this account.";
+  if (Array.isArray(data.orders) && !data.orders.length) result = "Lookup succeeded. No past orders for this account. Tell the user their order history is empty.";
   if (Array.isArray(data.restaurants)) {
     result = data.restaurants.length
       ? JSON.stringify({restaurants: data.restaurants})
@@ -73,24 +74,41 @@ export const POST = handle(async request => {
     return setupResult;
   }
   await rateLimit("indus:" + digest(call_id), 100, 300);
-  return withCall(call_id, null, async (user, scope) => {
+  const readOnly = ["search_restaurants", "get_menu", "get_past_orders", "view_cart", "track_order"].includes(name);
+  let pendingId: string | undefined;
+  const attempt = () => withCall(call_id, null, async (user, scope) => {
     const messages = await loadMessages(user, scope.store);
     const previous = messages.findLast(m => m.role === "user");
-    const readOnly = ["search_restaurants", "get_menu", "get_past_orders", "view_cart", "track_order"].includes(name);
+    if (pendingId && previous?.id !== pendingId) throw new AppError("STALE_TURN", "Voice turn changed.", 409);
     let turn = previous?.id;
     // Indus may call the webhook before the transcript reaches our server. Only
     // reads can start a pending turn. The browser fills it under the same lock.
-    if (!turn?.startsWith(scope.prefix) || (readOnly && messages.at(-1)?.role === "assistant" &&
+    if (!turn?.startsWith(scope.prefix) || (messages.at(-1)?.role === "assistant" &&
         messages.at(-1)?.parts.some(p => p.type === "text") && previous?.parts.length)) {
-      if (!readOnly) return reply({error: "Wait for the browser transcript before using tools."});
+      if (!readOnly) {
+        if (name === "place_order" && !turn?.startsWith(scope.prefix)) {
+          return reply({error: "Wait for the browser transcript before using tools."});
+        }
+        return null;
+      }
       turn = scope.prefix + generateId();
       await saveMessages(user, [...messages, {id: turn, role: "user", parts: []}], scope.store);
     } else if (!readOnly && !previous?.parts.length) {
-      return reply({error: "Wait for the browser transcript before using tools."});
+      pendingId = turn;
+      return null;
     }
     const id = digest(JSON.stringify([turn, name, Object.entries(input).sort(([a],[b]) => a.localeCompare(b))]));
     const result = await voiceTurn(user, {type: "tool", turn, id, name, input}, scope);
     try { return reply(JSON.parse(result.content!)); }
     catch { return reply({error: result.content}); }
   });
+
+  // Release the call lock between checks so the browser can save its transcript.
+  // Retry only a missing transcript, never an executed commerce action.
+  for (const ms of [0, 80, 160, 320, 480, 640, 800, 1000, 1000]) {
+    if (ms) await delay(ms);
+    const response = await attempt();
+    if (response !== null) return response;
+  }
+  return reply({error: "No new transcript received. No changes made. Ask the user to repeat."});
 });

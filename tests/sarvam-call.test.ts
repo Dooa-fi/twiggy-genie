@@ -52,23 +52,30 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   const probe = await invoke("view_cart", {}, secret, "00000000-0000-0000-0000-000000000000");
   expect((await probe.json()).result).toContain("Setup test only");
   const search = await invoke("search_restaurants", JSON.stringify({query:"spicy chicken",max_price:300}));
-  expect((await (await invoke("add_to_cart",{dish_id:dish.id,quantity:1})).json()).error).toContain("transcript");
-  await say("Find spicy chicken");
+  const item = {dish_id:dish.id, quantity:1};
+  const earlyAdd = invoke("add_to_cart",item);
+  await new Promise(resolve => setTimeout(resolve, 120));
+  const spoken = await say("Find spicy chicken and add one");
+  expect((await (await earlyAdd).json()).items).toHaveLength(1);
+  expect(spoken.message?.role).toBe("user");
   const data = await search.json();
   expect(data.restaurants.length).toBeGreaterThan(0);
   expect(data.result).toMatch(/chicken/i);
   expect((await (await invoke("get_past_orders", "{}")).json()).result).toContain("No past orders");
   expect((await invoke("add_to_cart", "invalid")).status).toBe(400);
   expect((await invoke("place_order", "[]")).status).toBe(400);
-  await say("Add one please");
-  const item = {dish_id:dish.id, quantity:1};
-  expect((await invoke("add_to_cart",item)).status).toBe(200);
+
   expect((await invoke("add_to_cart",item)).status).toBe(409);
   const preview = await (await invoke("preview_order")).json();
   expect(preview).not.toHaveProperty("confirmation_id");
   expect((await (await invoke("place_order")).json()).error).toContain("WAIT_FOR_YES");
+  await withCall(callId, user.id, (caller, scope) => voiceTurn(caller,
+    {type:"assistant",turn:spoken.message!.id,text:"Place the order?"}, scope));
+  const waiting = invoke("place_order");
+  await new Promise(resolve => setTimeout(resolve,120));
+  expect(await listOrders(user)).toHaveLength(0);
   await say("haan kar do");
-  expect(await (await invoke("place_order")).json()).toHaveProperty("order_id");
+  expect(await (await waiting).json()).toHaveProperty("order_id");
   expect(await listOrders(user)).toHaveLength(1);
   await endCall(callId, user);
   expect((await invoke("view_cart")).status).toBe(403);
