@@ -15,6 +15,14 @@ function decodeField(value: unknown) {
   try { return JSON.parse(text); } catch { return text; }
 }
 
+// The editor has no live call. This probe can only return a fixed response.
+const setupProbe = z.object({
+  name: z.preprocess(decodeField, z.literal("test_connection")),
+  input: z.preprocess(decodeField, z.object({}).strict()).optional(),
+  call_id: z.unknown().optional(),
+}).strict();
+const setupResult = {result: "Setup test only. No live cart was accessed."};
+
 const tool = z.object({
   call_id: z.preprocess(decodeField, z.string().uuid()),
   name: z.preprocess(decodeField, z.enum(["search_restaurants", "get_menu", "view_cart", "add_to_cart", "update_cart_item",
@@ -48,6 +56,7 @@ export const POST = handle(async request => {
     throw new AppError("UNAUTHORIZED", "Invalid webhook credential.", 401);
   }
   const raw = await readJson(request, z.unknown());
+  if (setupProbe.safeParse(raw).success) return setupResult;
   const parsed = tool.safeParse(raw);
   if (!parsed.success) {
     const fields = z.record(z.string(), z.unknown()).safeParse(raw).data ?? {};
@@ -61,7 +70,7 @@ export const POST = handle(async request => {
   const input = name === "search_restaurants" ? searchInput(parsed.data.input) : parsed.data.input;
   // The authenticated dashboard can discover the response field without a real shopper.
   if (call_id === "00000000-0000-0000-0000-000000000000" && name === "view_cart") {
-    return {result: "Setup test only. No live cart was accessed."};
+    return setupResult;
   }
   await rateLimit("indus:" + digest(call_id), 100, 300);
   return withCall(call_id, null, async (user, scope) => {

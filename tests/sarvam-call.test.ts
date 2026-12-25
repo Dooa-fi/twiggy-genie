@@ -38,11 +38,17 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   expect(await userFromToken(callId)).toBeNull();
   await expect(withCall(callId, other.id, async () => true)).rejects.toMatchObject({status:403});
   const say = (text:string) => withCall(callId, user.id, (caller, scope) => voiceTurn(caller, {type:"user",text}, scope));
-  const invoke = (name:string,input={},key=secret,identifier=callId) => POST(new Request("https://example.test/api/voice/sarvam/tool", {
+  const invoke = (name:string,input={},key=secret,identifier:string=callId) => POST(new Request("https://example.test/api/voice/sarvam/tool", {
     method:"POST",headers:{authorization:"Bearer " + key},body:JSON.stringify({call_id:identifier,name,input}),
   }), {});
   expect((await invoke("view_cart", {}, "invalid")).status).toBe(401);
   expect((await (await invoke("place_order")).json()).error).toContain("transcript");
+  expect((await invoke("test_connection", "{}", "invalid", "")).status).toBe(401);
+  expect((await invoke("view_cart", "{}", secret, "")).status).toBe(400);
+  expect((await invoke("place_order", "{}", secret, "")).status).toBe(400);
+  const editor = await invoke("test_connection", "{}", secret, "{{twiggy_call}}");
+  expect(editor.status).toBe(200);
+  expect(await editor.json()).toEqual({result:"Setup test only. No live cart was accessed."});
   const probe = await invoke("view_cart", {}, secret, "00000000-0000-0000-0000-000000000000");
   expect((await probe.json()).result).toContain("Setup test only");
   const search = await invoke("search_restaurants", JSON.stringify({query:"spicy chicken",max_price:300}));
