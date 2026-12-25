@@ -53,10 +53,14 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   expect((await probe.json()).result).toContain("Setup test only");
   const search = await invoke("search_restaurants", JSON.stringify({query:"spicy chicken",max_price:300}));
   const item = {dish_id:dish.id, quantity:1};
+  const earlyPreview = invoke("preview_order");
   const earlyAdd = invoke("add_to_cart",item);
   await new Promise(resolve => setTimeout(resolve, 120));
   const spoken = await say("Find spicy chicken and add one");
-  expect((await (await earlyAdd).json()).items).toHaveLength(1);
+  const added = await (await earlyAdd).json();
+  expect(added.items).toHaveLength(1);
+  expect(JSON.parse(added.result).total).toBe(added.total);
+  expect((await (await earlyPreview).json()).cart.total).toBe(added.total);
   expect(spoken.message?.role).toBe("user");
   const data = await search.json();
   expect(data.restaurants.length).toBeGreaterThan(0);
@@ -66,7 +70,7 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   expect((await invoke("place_order", "[]")).status).toBe(400);
 
   expect((await invoke("add_to_cart",item)).status).toBe(409);
-  const preview = await (await invoke("preview_order")).json();
+  const preview = await (await invoke("preview_order",{max_total:500})).json();
   expect(preview).not.toHaveProperty("confirmation_id");
   expect((await (await invoke("place_order")).json()).error).toContain("WAIT_FOR_YES");
   await withCall(callId, user.id, (caller, scope) => voiceTurn(caller,

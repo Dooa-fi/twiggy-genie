@@ -35,7 +35,7 @@ const tool = z.object({
 function reply(data: Record<string, unknown>) {
   let result = JSON.stringify(data);
   if (Array.isArray(data.orders) && !data.orders.length) result = "Lookup succeeded. No past orders for this account. Tell the user their order history is empty.";
-  if (Array.isArray(data.restaurants)) {
+  if (Array.isArray(data.restaurants) && !Array.isArray(data.items)) {
     result = data.restaurants.length
       ? JSON.stringify({restaurants: data.restaurants})
       : "No matching restaurants. Do not suggest unavailable items. " + JSON.stringify(data.hidden_for_safety ?? {});
@@ -75,6 +75,7 @@ export const POST = handle(async request => {
   }
   await rateLimit("indus:" + digest(call_id), 100, 300);
   const readOnly = ["search_restaurants", "get_menu", "get_past_orders", "view_cart", "track_order"].includes(name);
+  let previewWait = 0;
   let pendingId: string | undefined;
   const attempt = () => withCall(call_id, null, async (user, scope) => {
     const messages = await loadMessages(user, scope.store);
@@ -97,6 +98,17 @@ export const POST = handle(async request => {
       pendingId = turn;
       return null;
     }
+    // Sarvam can issue a preview alongside the edit. Let the edit acquire the
+    // call lock first, then take the actual snapshot once, even for an empty cart.
+    if (name === "preview_order") {
+      const last = messages.at(-1);
+      const edited = last?.role === "assistant" && last.parts.some(p =>
+        p.type === "dynamic-tool" && ["add_to_cart", "update_cart_item"].includes(p.toolName));
+      if (!edited && previewWait++ < 2) {
+        pendingId = turn;
+        return null;
+      }
+    }
     const id = digest(JSON.stringify([turn, name, Object.entries(input).sort(([a],[b]) => a.localeCompare(b))]));
     const result = await voiceTurn(user, {type: "tool", turn, id, name, input}, scope);
     try { return reply(JSON.parse(result.content!)); }
@@ -104,8 +116,8 @@ export const POST = handle(async request => {
   });
 
   // Release the call lock between checks so the browser can save its transcript.
-  // Retry only a missing transcript, never an executed commerce action.
-  for (const ms of [0, 80, 160, 320, 480, 640, 800, 1000, 1000]) {
+  // Retry only before execution, never an executed commerce action.
+  for (const ms of [0, 80, 160, 320, 480, 640, 800, 800, 800, 400, 400]) {
     if (ms) await delay(ms);
     const response = await attempt();
     if (response !== null) return response;
