@@ -36,11 +36,13 @@ test("Sarvam Live buffers early mic frames, captions both sides and cuts playbac
   capture.mockResolvedValue(undefined);
   try {
     await realtimeCall(context as unknown as AudioContext, events);
+    capture.mock.calls[0][2](new Float32Array(640).fill(.2));
+    expect(sent).toHaveLength(0);
     socket.onopen();
     expect(sent[0]).toMatchObject({type:"client.action.interaction_start",agent_variables:{twiggy_call:callId}});
-    capture.mock.calls[0][2](new Float32Array(640).fill(.2));
-    expect(sent).toHaveLength(1);
+    expect(sent).toHaveLength(2);
     socket.receive("server.action.interaction_connected");
+    expect(sent).toHaveLength(2);
     expect(sent[1]).toMatchObject({type:"client.media.audio_chunk",sample_rate:16000});
     socket.receive("server.system.ping",{event_id:"123"});
     expect(sent[2]).toMatchObject({type:"client.system.pong",event_id:"123"});

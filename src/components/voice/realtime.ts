@@ -133,8 +133,20 @@ export async function realtimeCall(context: AudioContext, events: Events) {
     source.start(cursor);
     cursor += buffer.duration;
   }
-  socket.onopen = () => send("settings" in session ? session.settings :
-    packet("client.action.interaction_start", {agent_variables: {twiggy_call: callId}}));
+  function beginStreaming() {
+    if (ready || signal.aborted) return;
+    clearTimeout(startup);
+    ready = true;
+    for (const frame of pending) sendFrame(frame);
+    pending.length = 0;
+    if (sample) void openInput();
+  }
+  socket.onopen = () => {
+    if ("settings" in session) return send(session.settings);
+    send(packet("client.action.interaction_start", {agent_variables: {twiggy_call: callId}}));
+    // Sarvam can start audio without a separate interaction_connected acknowledgement.
+    beginStreaming();
+  };
   socket.onclose = () => { if (!signal.aborted) onError(new Error(`${provider} disconnected. Resume to reconnect.`)); };
   socket.onmessage = ({ data }) => {
     if (signal.aborted) return;
@@ -167,11 +179,7 @@ export async function realtimeCall(context: AudioContext, events: Events) {
     }
     switch (event.type) {
       case "SettingsApplied":
-        clearTimeout(startup);
-        ready = true;
-        for (const frame of pending) sendFrame(frame);
-        pending.length = 0;
-        if (sample) void openInput();
+        beginStreaming();
         break;
       case "AgentAudioDone":
         done = true;
