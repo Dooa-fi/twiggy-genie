@@ -43,10 +43,10 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   }), {});
   expect((await invoke("view_cart", {}, "invalid")).status).toBe(401);
   expect((await (await invoke("place_order")).json()).error).toContain("transcript");
-  const search = invoke("search_restaurants", JSON.stringify({query:"paneer",max_price:300}));
-  await new Promise(resolve => setTimeout(resolve, 140));
+  const search = await invoke("search_restaurants", JSON.stringify({query:"paneer",max_price:300}));
+  expect((await (await invoke("add_to_cart",{dish_id:dish.id,quantity:1})).json()).error).toContain("transcript");
   await say("Find paneer");
-  expect((await (await search).json()).restaurants).toBeInstanceOf(Array);
+  expect((await search.json()).restaurants).toBeInstanceOf(Array);
   expect((await invoke("get_past_orders", "{}")).status).toBe(200);
   expect((await invoke("add_to_cart", "invalid")).status).toBe(400);
   expect((await invoke("place_order", "[]")).status).toBe(400);

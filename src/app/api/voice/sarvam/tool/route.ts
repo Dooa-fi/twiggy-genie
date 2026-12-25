@@ -1,9 +1,9 @@
-import { setTimeout as delay } from "node:timers/promises";
+import { generateId } from "ai";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { digest, withCall } from "@/agent/sarvam-call";
 import { voiceTurn } from "@/agent/voice-agent";
-import { loadMessages } from "@/agent/history";
+import { loadMessages, saveMessages } from "@/agent/history";
 import { AppError } from "@/lib/errors";
 import { bearerToken, handle, readJson } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
@@ -39,25 +39,24 @@ export const POST = handle(async request => {
   }
   const { call_id, name, input } = parsed.data;
   await rateLimit("indus:" + digest(call_id), 100, 300);
-  // The browser posts the first transcript separately. Release the row lock between
-  // attempts so that a faster webhook cannot block that transcript from arriving.
-  const run = () => withCall(call_id, null, async (user, scope) => {
+  return withCall(call_id, null, async (user, scope) => {
     const messages = await loadMessages(user, scope.store);
-    const turn = messages.findLast(m => m.role === "user")?.id;
-    if (!turn?.startsWith(scope.prefix)) return undefined;
+    const previous = messages.findLast(m => m.role === "user");
+    const readOnly = ["search_restaurants", "get_menu", "get_past_orders", "view_cart", "track_order"].includes(name);
+    let turn = previous?.id;
+    // Indus may call the webhook before the transcript reaches our server. Only
+    // reads can start a pending turn. The browser fills it under the same lock.
+    if (!turn?.startsWith(scope.prefix) || (readOnly && messages.at(-1)?.role === "assistant" &&
+        messages.at(-1)?.parts.some(p => p.type === "text") && previous?.parts.length)) {
+      if (!readOnly) return {error: "Wait for the browser transcript before using tools."};
+      turn = scope.prefix + generateId();
+      await saveMessages(user, [...messages, {id: turn, role: "user", parts: []}], scope.store);
+    } else if (!readOnly && !previous?.parts.length) {
+      return {error: "Wait for the browser transcript before using tools."};
+    }
     const id = digest(JSON.stringify([turn, name, Object.entries(input).sort(([a],[b]) => a.localeCompare(b))]));
     const result = await voiceTurn(user, {type: "tool", turn, id, name, input}, scope);
     try { return JSON.parse(result.content!) as unknown; }
     catch { return {error: result.content}; }
   });
-  const result = await run();
-  if (result !== undefined) return result;
-  if (["search_restaurants", "get_menu", "get_past_orders", "view_cart", "track_order"].includes(name)) {
-    for (const ms of [100, 200, 400, 700, 1000]) {
-      await delay(ms);
-      const retry = await run();
-      if (retry !== undefined) return retry;
-    }
-  }
-  return {error: "Wait for the browser transcript before using tools."};
 });

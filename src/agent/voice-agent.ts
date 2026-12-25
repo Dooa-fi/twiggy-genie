@@ -63,6 +63,12 @@ export const voiceEvent = z.discriminatedUnion("type", [
 export async function voiceTurn(user: User, event: Exclude<z.infer<typeof voiceEvent>, { type: "start" }>, scope?: { prefix: string; store: Db }) {
   const messages = await loadMessages(user, scope?.store);
   if (event.type === "user") {
+    const pending = messages.findLast(m => m.role === "user");
+    if (scope && pending?.id.startsWith(scope.prefix) && !pending.parts.length) {
+      pending.parts.push({ type: "text", text: event.text });
+      await saveMessages(user, messages, scope.store);
+      return { message: pending };
+    }
     const message: AgentMessage = { id: (scope?.prefix ?? "") + generateId(), role: "user", parts: [{ type: "text", text: event.text }] };
     await saveMessages(user, [...messages, message], scope?.store);
     return { message };
