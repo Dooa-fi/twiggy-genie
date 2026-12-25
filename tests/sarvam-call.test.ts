@@ -1,0 +1,58 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { startCall, endCall, withCall } from "@/agent/sarvam-call";
+import { voiceTurn } from "@/agent/voice-agent";
+import { POST } from "@/app/api/voice/sarvam/tool/route";
+import { voiceServices } from "@/lib/voice";
+import { listOrders } from "@/lib/orders";
+import { userFromToken } from "@/lib/tokens";
+import { newUser, pick } from "./helpers";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+test("Indus live call scopes webhook access and requires fresh approval from the website", async () => {
+  const secret = crypto.randomUUID();
+  const user = await newUser({city:"Delhi", budget:500});
+  const other = await newUser();
+  const dish = pick("Delhi", d => d.price < 300);
+  vi.stubEnv("SARVAM_VOICE_API_KEY", "fake-key");
+  vi.stubEnv("SARVAM_TOOL_SECRET", secret);
+  vi.stubEnv("SARVAM_ORG_ID", "org");
+  vi.stubEnv("SARVAM_WORKSPACE_ID", "workspace");
+  vi.stubEnv("SARVAM_APP_ID", "app");
+  expect(voiceServices().managed).toBe(true);
+  vi.stubGlobal("fetch", async () => new Response(null, {status:404}));
+  await expect(startCall(user)).rejects.toMatchObject({code:"VOICE_APP"});
+  vi.stubGlobal("fetch", async () => new Response(null, {status:403}));
+  await expect(startCall(user)).rejects.toMatchObject({code:"VOICE_AUTH"});
+  const fetchUrl = vi.fn(async () => Response.json({url:"wss://example.test/?sig=a%20b", reference_id:"ref"}));
+  vi.stubGlobal("fetch", fetchUrl);
+  const {callId, url} = await startCall(user);
+  vi.unstubAllGlobals();
+  expect(fetchUrl).toHaveBeenCalledWith("https://apps.sarvam.ai/api/app-runtime/orgs/org/workspaces/workspace/apps/app/url?interaction_type=call",
+    expect.objectContaining({headers:{"X-API-Key":"fake-key"}}));
+  expect(url).toContain("?sig=a%20b&user_identifier=" + callId);
+  expect(url).not.toContain("fake-key");
+  expect(await userFromToken(callId)).toBeNull();
+  await expect(withCall(callId, other.id, async () => true)).rejects.toMatchObject({status:403});
+  const say = (text:string) => withCall(callId, user.id, (caller, scope) => voiceTurn(caller, {type:"user",text}, scope));
+  const invoke = (name:string,input={},key=secret) => POST(new Request("https://example.test/api/voice/sarvam/tool", {
+    method:"POST",headers:{authorization:"Bearer " + key},body:JSON.stringify({call_id:callId,name,input}),
+  }), {});
+  expect((await invoke("view_cart", {}, "invalid")).status).toBe(401);
+  expect((await (await invoke("place_order")).json()).error).toContain("transcript");
+  await say("Add one please");
+  const item = {dish_id:dish.id, quantity:1};
+  expect((await invoke("add_to_cart",item)).status).toBe(200);
+  expect((await invoke("add_to_cart",item)).status).toBe(409);
+  const preview = await (await invoke("preview_order")).json();
+  expect(preview).not.toHaveProperty("confirmation_id");
+  expect((await (await invoke("place_order")).json()).error).toContain("WAIT_FOR_YES");
+  await say("haan kar do");
+  expect(await (await invoke("place_order")).json()).toHaveProperty("order_id");
+  expect(await listOrders(user)).toHaveLength(1);
+  await endCall(callId, user);
+  expect((await invoke("view_cart")).status).toBe(403);
+});

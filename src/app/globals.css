@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-ink: #202124;
+  --color-muted: #666970;
+  --color-paper: #ffffff;
+  --color-card: #ffffff;
+  --color-line: #e3e4e7;
+  --color-soft: #f5f5f6;
+  --color-accent: #ed562f;
+  --color-tomato: #b03331;
+  --color-tomato-soft: #fff0ef;
+  --color-leaf: #327352;
+  --color-mango: #936004;
+  --color-code: #242529;
+  --color-order-0: #f0f1f3;
+  --color-order-1: #d9dce1;
+  --color-order-2: #a4a9b2;
+  --color-order-3: #676d78;
+  --color-order-4: #333840;
+  --font-sans: "Helvetica Neue", Arial, "Kohinoor Devanagari", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #f5f5f5;
+  --color-muted: #b8b8b8;
+  --color-paper: #222222;
+  --color-card: #2d2d2d;
+  --color-line: #454545;
+  --color-soft: #383838;
+  --color-accent: #ff7956;
+  --color-tomato: #ffa09b;
+  --color-tomato-soft: #462c2f;
+  --color-leaf: #8cd5ad;
+  --color-mango: #ecc077;
+  --color-code: #1c1c1c;
+  --color-order-0: #343434;
+  --color-order-1: #505050;
+  --color-order-2: #7c7c7c;
+  --color-order-3: #b0b0b0;
+  --color-order-4: #e3e3e3;
+}
+
+@layer base {
+  html { @apply bg-paper; }
+  body { @apply bg-paper text-ink font-sans text-base leading-normal antialiased; }
+  h1, h2, h3 { @apply font-semibold leading-tight tracking-tight text-balance; }
+  button, [role="button"], summary, select { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+  summary { @apply list-none; }
+  summary::-webkit-details-marker { display: none; }
+  dialog::backdrop { background: rgb(18 18 18 / 0.45); }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-ink; }
+}
+
+@utility field { @apply w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 placeholder:text-muted; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold whitespace-nowrap transition disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-ink text-paper hover:opacity-85; }
+@utility btn-quiet { @apply btn border border-line bg-card hover:border-muted; }
+@utility btn-bar { @apply btn min-w-11 px-3 hover:bg-soft; }
+@utility link { @apply min-h-11 underline decoration-line decoration-2 underline-offset-4 hover:decoration-tomato; }
+@utility glass { @apply border border-line bg-card shadow-[0_2px_5px_rgb(0_0_0/0.03),0_12px_38px_-12px_rgb(0_0_0/0.12)]; }
+/* A radio button or checkbox drawn as a tile. */
+@utility choice { @apply flex cursor-pointer gap-2.5 rounded-2xl border border-line px-3.5 py-2.5 transition hover:border-muted has-checked:border-leaf has-checked:bg-soft has-focus-visible:outline-3 has-focus-visible:outline-ink; }
+@utility choice-avoid { @apply has-checked:border-tomato has-checked:bg-tomato-soft has-checked:text-tomato; }
+
+@layer components {
+  .headline { font-size: clamp(2.5rem, 5.35cqw, 4.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.065em; }
+}
+
+form.composer { transition: border-color 160ms, box-shadow 160ms; }
+form.composer:focus-within {
+  border-color: var(--color-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 6%, transparent), 0 12px 36px -16px rgb(0 0 0 / 0.15);
+}
+button.suggestion:hover { background: var(--color-soft); transform: translateY(-1px); }
+
+@layer components {
+  @media (width < 40rem) { .headline { font-size: clamp(2rem, 8.6cqw, 2.8rem); } }
+  @media (height < 40rem) { button.mascot { --px: 2px; } }
+
+  /* The food: a sprite sheet with one food per row and 24 frames per row, 72 by 64 pixels each. */
+  .mascot { --px: 4px; position: relative; display: block; margin-inline: auto; width: calc(72 * var(--px)); height: calc(64 * var(--px)); }
+  @media (width < 40rem) or (height < 50rem) { .mascot { --px: 3px; } }
+  .mascot-food {
+    position: absolute; inset: 0;
+    background: url("/foods.png") 0 calc(var(--row) * -64 * var(--px)) / calc(24 * 72 * var(--px)) auto;
+    image-rendering: pixelated;
+    animation: frames 3s steps(24) infinite, arrive 420ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .graph-paper {
+    background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 72% 76%, transparent 28%, rgb(0 0 0 / 0.30));
+  }
+  @media (width < 64rem) { .graph-paper-quiet { display: none; } }
+  .graph-paper-quiet { mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.23), transparent 22% 78%, rgb(0 0 0 / 0.23)); }
+  .spark { position: absolute; animation: twinkle 6s steps(4) infinite; }
+  .spark-dot { width: 5px; height: 5px; margin: -2px; }
+  .spark-plus { width: 11px; height: 11px; margin: -5px; clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%); }
+
+  /* A progress bar made of blocks. */
+  .pixel-bar { mask-image: repeating-linear-gradient(90deg, black 0 10px, transparent 10px 13px); }
+
+  /* Messages fade out under the top bar instead of being cut off. */
+  .fade-top { mask-image: linear-gradient(transparent, black 1.5rem); }
+
+  .reply p + p, .reply ul, .reply ol { @apply mt-2; }
+  .reply ul { @apply list-disc pl-5; }
+  .reply ol { @apply list-decimal pl-5; }
+
+  /* The step the agent is on right now: a slow sweep of light through the words. */
+  .working {
+    background: linear-gradient(90deg, var(--color-muted) 35%, var(--color-ink) 50%, var(--color-muted) 65%) 0 0 / 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: sweep 1.8s linear infinite;
+  }
+
+  .sheet[open] { animation: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pop[open] { animation: arrive 220ms cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+  .serve { animation: arrive 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+}
+
+@keyframes frames { to { background-position-x: calc(-24 * 72 * var(--px)); } }
+@keyframes arrive { from { opacity: 0; transform: scale(0.9); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.48; } }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .working { color: var(--color-ink); }
+}
+
+/* The cart can leave the chat much narrower than the viewport. */
+html:has(.app-shell), body:has(.app-shell) { overflow: hidden; overscroll-behavior: none; }
+.app-shell { position: fixed; inset: 0; overflow: clip; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.app-header { flex-shrink: 0; padding-block: clamp(.5rem, 2dvh, 1.25rem); }
+.compose-box { flex-shrink: 0; }
+.compose-box.in-chat { padding-bottom: max(env(safe-area-inset-bottom), clamp(.5rem, 2dvh, 1.25rem)); }
+.in-chat textarea { min-height: 2.5rem; max-height: min(24dvh, 11rem); }
+.food-preferences { min-width: 0; overflow: hidden; }
+.history-link { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+.cart-drawer {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  animation: slide-in 260ms cubic-bezier(.2,.8,.2,1);
+}
+.cart-count { animation: arrive 280ms ease-out; }
+.cart-progress { position: absolute; inset: 0 0 auto; height: 4px; overflow: hidden; }
+.cart-progress::after {
+  content: ""; display: block; height: 100%; width: 36%; background: var(--color-ink);
+  animation: cart-loading 840ms ease-in-out infinite alternate;
+}
+@keyframes cart-loading { to { transform: translateX(178%); } }
+
+@container (width < 46rem) {
+  .app-header { gap: 0; padding-inline: .5rem; }
+  .app-header .delivery-location { padding-inline: .5rem; gap: .25rem; }
+  .app-header .new-chat { margin-left: 0; }
+  .app-header .new-chat span { display: none; }
+  .headline { font-size: clamp(1.85rem, 8.4cqw, 3.25rem); }
+}
+@container (width < 23rem) {
+  .app-header { padding-inline: 4px; }
+  .app-header .new-chat { display: none; }
+  #cart-toggle { margin-left: 0; padding-inline: .5rem; }
+  .food-preferences { padding-inline: .25rem; gap: .25rem; }
+  .compose-box { padding-inline: .5rem; }
+  .suggestion { padding-inline: .65rem; }
+}
+@container (height < 44rem) {
+  .welcome { padding-block: 0 1rem; }
+  .welcome .mascot { --px: 2px; }
+  .history-link { padding-top: 0; }
+  .compose-box { padding-bottom: .5rem; }
+  .composer textarea { min-height: 2.5rem; }
+  .composer { padding: .5rem; }
+  .headline { font-size: clamp(1.7rem, 7.9cqw, 3.25rem); }
+}
+@container (height < 30rem) {
+  .welcome { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-bottom: .5rem; }
+  .welcome .mascot { --px: 1px; margin-inline: 0; }
+  .headline { font-size: clamp(1.35rem, 5cqw, 2.1rem); }
+  .suggestions { padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-progress::after { width: 100%; animation: none; }
+}
+
+.voice-stage {
+  background-image: radial-gradient(ellipse 54% 45% at 50% 26%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent);
+}
+.voice-mascot {
+  --row: 0;
+  --px: 3px;
+  transform: scale(var(--pulse, 1));
+  will-change: transform;
+}
+.voice-mascot[data-state="paused"] { filter: grayscale(.8); }
+.voice-mascot[data-state="paused"] .mascot-food { animation-play-state: paused; }
+@media (height < 690px) { .voice-mascot { --px: 2px; } }
+.voice-check { animation: order-check .42s .76s both; }
+@keyframes order-check {
+  from { transform: scale(.3); opacity: 0; }
+  70% { transform: scale(1.25); }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (height < 540px) {
+  .voice-stage header { padding-top: .5rem; }
+  .voice-stage footer { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  .voice-stage footer button { width: 44px; height: 44px; }
+  .voice-mascot { --px: 1px; }
+}

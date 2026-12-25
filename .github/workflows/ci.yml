@@ -1,0 +1,36 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: twiggy, POSTGRES_PASSWORD: twiggy }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U twiggy" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Test the production server with the MCP SDK
+        env:
+          DATABASE_URL: postgres://twiggy:twiggy@127.0.0.1:5433/twiggy
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+        run: |
+          npm run db:setup
+          npm start -- --hostname 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/health
+          npm run smoke -- http://127.0.0.1:3000
