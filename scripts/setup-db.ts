@@ -10,9 +10,7 @@ async function main() {
   // Imported here so the env files are loaded before the database connects.
   const { db } = await import("../src/db");
   const { accounts, dishes, restaurants, users } = await import("../src/db/schema");
-  const { auth } = await import("../src/lib/auth");
   const { locate } = await import("../src/lib/geo");
-  const { addDemoOrders } = await import("./demo-orders");
 
   const load = (name: string) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
   const excluded = (column: string) => sql.raw(`excluded.${column}`);
@@ -39,6 +37,8 @@ async function main() {
     process.exit(0);
   }
 
+  const { auth } = await import("../src/lib/auth");
+  const { addDemoOrders } = await import("./demo-orders");
   const demo = (name: string, city: "Bengaluru" | "Mumbai" | "Pune", profile: Pick<typeof users.$inferInsert, "diet" | "allergens" | "budget">) => {
     const { area, lat, lng } = locate(city);
     return { name, email: `${name.toLowerCase()}@twiggy.test`, city, address: `12 Demo Street, ${area}`, lat, lng, ...profile };
