@@ -22,6 +22,26 @@ const tool = z.object({
   input: z.preprocess(decodeField, z.record(z.string(), z.unknown())).default({}),
 }).strict();
 
+// Indus maps this single text field into the agent prompt across all tool schemas.
+function reply(data: Record<string, unknown>) {
+  let result = JSON.stringify(data);
+  if (Array.isArray(data.orders) && !data.orders.length) result = "No past orders for this account.";
+  if (Array.isArray(data.restaurants)) {
+    result = data.restaurants.length
+      ? JSON.stringify({restaurants: data.restaurants})
+      : "No matching restaurants. Do not suggest unavailable items. " + JSON.stringify(data.hidden_for_safety ?? {});
+  }
+  return {...data, result};
+}
+
+function searchInput(input: Record<string, unknown>) {
+  if (typeof input.query !== "string") return input;
+  const words = input.query.trim().split(/\s+/);
+  const spicy = /^(?:spicy|स्पाइसी|तीखा|तीखी|तीखे)$/i;
+  if (!words.some(w => spicy.test(w))) return input;
+  return {...input, query: words.filter(w => !spicy.test(w)).join(" "), min_spice: input.min_spice ?? 3};
+}
+
 export const POST = handle(async request => {
   const secret = process.env.SARVAM_TOOL_SECRET;
   if (!secret || secret.length < 32 || !timingSafeEqual(Buffer.from(digest(secret)), Buffer.from(digest(bearerToken(request) ?? "")))) {
@@ -37,7 +57,12 @@ export const POST = handle(async request => {
         nameType: typeof fields.name, inputType: typeof fields.input });
     throw parsed.error;
   }
-  const { call_id, name, input } = parsed.data;
+  const { call_id, name } = parsed.data;
+  const input = name === "search_restaurants" ? searchInput(parsed.data.input) : parsed.data.input;
+  // The authenticated dashboard can discover the response field without a real shopper.
+  if (call_id === "00000000-0000-0000-0000-000000000000" && name === "view_cart") {
+    return {result: "Setup test only. No live cart was accessed."};
+  }
   await rateLimit("indus:" + digest(call_id), 100, 300);
   return withCall(call_id, null, async (user, scope) => {
     const messages = await loadMessages(user, scope.store);
@@ -48,15 +73,15 @@ export const POST = handle(async request => {
     // reads can start a pending turn. The browser fills it under the same lock.
     if (!turn?.startsWith(scope.prefix) || (readOnly && messages.at(-1)?.role === "assistant" &&
         messages.at(-1)?.parts.some(p => p.type === "text") && previous?.parts.length)) {
-      if (!readOnly) return {error: "Wait for the browser transcript before using tools."};
+      if (!readOnly) return reply({error: "Wait for the browser transcript before using tools."});
       turn = scope.prefix + generateId();
       await saveMessages(user, [...messages, {id: turn, role: "user", parts: []}], scope.store);
     } else if (!readOnly && !previous?.parts.length) {
-      return {error: "Wait for the browser transcript before using tools."};
+      return reply({error: "Wait for the browser transcript before using tools."});
     }
     const id = digest(JSON.stringify([turn, name, Object.entries(input).sort(([a],[b]) => a.localeCompare(b))]));
     const result = await voiceTurn(user, {type: "tool", turn, id, name, input}, scope);
-    try { return JSON.parse(result.content!) as unknown; }
-    catch { return {error: result.content}; }
+    try { return reply(JSON.parse(result.content!)); }
+    catch { return reply({error: result.content}); }
   });
 });

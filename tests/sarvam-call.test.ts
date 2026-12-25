@@ -14,7 +14,7 @@ afterEach(() => {
 
 test("Indus live call scopes webhook access and requires fresh approval from the website", async () => {
   const secret = crypto.randomUUID();
-  const user = await newUser({city:"Delhi", budget:500});
+  const user = await newUser({city:"Delhi", diet:"nonveg", budget:500});
   const other = await newUser();
   const dish = pick("Delhi", d => d.price < 300);
   vi.stubEnv("SARVAM_VOICE_API_KEY", "fake-key");
@@ -38,16 +38,20 @@ test("Indus live call scopes webhook access and requires fresh approval from the
   expect(await userFromToken(callId)).toBeNull();
   await expect(withCall(callId, other.id, async () => true)).rejects.toMatchObject({status:403});
   const say = (text:string) => withCall(callId, user.id, (caller, scope) => voiceTurn(caller, {type:"user",text}, scope));
-  const invoke = (name:string,input={},key=secret) => POST(new Request("https://example.test/api/voice/sarvam/tool", {
-    method:"POST",headers:{authorization:"Bearer " + key},body:JSON.stringify({call_id:callId,name,input}),
+  const invoke = (name:string,input={},key=secret,identifier=callId) => POST(new Request("https://example.test/api/voice/sarvam/tool", {
+    method:"POST",headers:{authorization:"Bearer " + key},body:JSON.stringify({call_id:identifier,name,input}),
   }), {});
   expect((await invoke("view_cart", {}, "invalid")).status).toBe(401);
   expect((await (await invoke("place_order")).json()).error).toContain("transcript");
-  const search = await invoke("search_restaurants", JSON.stringify({query:"paneer",max_price:300}));
+  const probe = await invoke("view_cart", {}, secret, "00000000-0000-0000-0000-000000000000");
+  expect((await probe.json()).result).toContain("Setup test only");
+  const search = await invoke("search_restaurants", JSON.stringify({query:"spicy chicken",max_price:300}));
   expect((await (await invoke("add_to_cart",{dish_id:dish.id,quantity:1})).json()).error).toContain("transcript");
-  await say("Find paneer");
-  expect((await search.json()).restaurants).toBeInstanceOf(Array);
-  expect((await invoke("get_past_orders", "{}")).status).toBe(200);
+  await say("Find spicy chicken");
+  const data = await search.json();
+  expect(data.restaurants.length).toBeGreaterThan(0);
+  expect(data.result).toMatch(/chicken/i);
+  expect((await (await invoke("get_past_orders", "{}")).json()).result).toContain("No past orders");
   expect((await invoke("add_to_cart", "invalid")).status).toBe(400);
   expect((await invoke("place_order", "[]")).status).toBe(400);
   await say("Add one please");
