@@ -14,6 +14,8 @@ export const auth = betterAuth({
   appName: APP_NAME,
   // Trust this deployment only. Custom domains use the configured public origin.
   baseURL: process.env.BETTER_AUTH_URL || { allowedHosts: process.env.VERCEL_URL ? [process.env.VERCEL_URL] : ["localhost:*", "127.0.0.1:*"] },
+  // The public domain. BETTER_AUTH_URL may still name the older one, which redirects here.
+  trustedOrigins: ["https://twiggymcp.vercel.app"],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: { user: users, session: sessions, account: accounts, verification: verifications },
