@@ -165,6 +165,7 @@ Add `SARVAM_API_KEY` to `.env` for chat and voice. The API and MCP server work w
 - A cart can mix up to 3 restaurants, each delivered separately. Each delivery fits up to 15 portions.
 - Orders move from placed to delivered in about 3 minutes, and can be cancelled until cooking starts.
 - Restaurants label 7 allergens. Other allergies are matched against dish names and come with a warning.
+- Password reset isn't available yet: no email service is configured, so there's nothing to send the reset link with.
 - Built with Next.js, Postgres, the official MCP SDK, the Vercel AI SDK and Sarvam AI.
 
 <sub>Built with help from Claude and Codex. Architecture, data model and trust boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md).</sub>

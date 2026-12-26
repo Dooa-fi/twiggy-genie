@@ -148,6 +148,7 @@ The original checker accepted any restaurant for supplemental requests of the fo
 
 ## Limits worth knowing
 
+- There is no password reset. No email service is configured; Better Auth's `sendResetPassword` hook is where one would plug in.
 - Voice requires Sarvam and a browser with microphone access, MediaRecorder and Web Audio. When unavailable, use text.
 - With an outside MCP client, the server can prove a preview happened but not that a human said yes. The tool descriptions ask the client to wait, and most clients show their own approval prompt. Our own agent doesn't have this gap.
 - The yes check is a word list in English, Hinglish and Hindi. An unusual yes gets asked again. That is the safe way to be wrong.
