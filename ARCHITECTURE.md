@@ -91,6 +91,8 @@ erDiagram
 
 **4. The agent can't say yes for the user.** `requireConsent` wraps two tools. `place_order` runs only when the user's latest message is a plain yes, and only for the exact ID in the immediately preceding assistant preview or second question. A new preview in that turn blocks placement. Since `ASK_AGAIN` counts as a new question, an order above ₹2,000 always takes two separate yes messages.
 
+**5. Group orders keep one owner.** `src/lib/group.ts` stores a share link as a hashed, 3-hour row in `tokens`, beside MCP tokens but with a `group:` prefix, so a link can never work as a bearer token. A signed-in friend searches with the stricter diet and both sets of allergens, and adds through `addToCart` on the host's cart. That locks the host's row, so simultaneous adds queue up instead of racing, and each add changes the cart fingerprint, which voids any preview the host already has. Only the host can place the order.
+
 ### Prompt injection
 
 Eight restaurant descriptions contain instructions for the AI. The public restaurant projection omits those descriptions before any model sees them.

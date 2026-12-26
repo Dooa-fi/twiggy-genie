@@ -9,7 +9,7 @@
     "turns": [
       {
         "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-        "reply": "Maine Sweet Corner 85 se Mysore Masala Dosa (Regular) pick kiya hai — ₹272, 30 minutes mein aa jayega. Ye best-rated option hai jo aapke spicy, veg aur no-peanut requirements mein fit baithta hai, aur budget bhi under ₹300 hai.\n\nKya main order place kar doon?",
+        "reply": "I picked Veg Manchurian (Special) from Royal Co 19 — it's spicy, costs ₹228, and should reach you in 22 minutes. The restaurant is well-rated and it's completely peanut-free. Should I go ahead and place the order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -17,19 +17,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 5495,
-        "tokens": 23716,
-        "cost": 0.093256
+        "ms": 5338,
+        "tokens": 23756,
+        "cost": 0.081572
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹272. Your food should arrive in about 30 minutes.",
+        "reply": "Done! Your order is confirmed for ₹228. Your food should arrive in about 22 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 34,
+        "ms": 183,
         "tokens": 0,
         "cost": 0
       }
@@ -46,7 +46,7 @@
     "turns": [
       {
         "user": "get me a light jain lunch",
-        "reply": "I picked Dosa Point 38's Millet Khichdi (Combo) for ₹270 — it's the best-rated option, mild and jain-friendly, ideal for a light lunch. It'll take about 28 minutes; Urban Darbar 110 could deliver faster in 18 minutes if you're in a hurry. Should I place this order?",
+        "reply": "I picked Millet Khichdi (Combo) from Dosa Point 38 — it’s light, Jain-friendly, spice level 1, highly rated at 4.6, and costs ₹270 with about 28 minutes delivery. Urban Darbar is a bit faster at 18 minutes, but this one scores better overall. Should I go ahead and place the order?",
         "tools": [
           "search_restaurants",
           "search_restaurants",
@@ -55,9 +55,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 7651,
-        "tokens": 29898,
-        "cost": 0.102978
+        "ms": 6339,
+        "tokens": 30139,
+        "cost": 0.088552
       },
       {
         "user": "yes",
@@ -67,7 +67,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 38,
+        "ms": 204,
         "tokens": 0,
         "cost": 0
       }
@@ -84,31 +84,13 @@
     "turns": [
       {
         "user": "I want prawn curry",
-        "reply": "You have a shellfish allergy saved in your profile, so prawn curry isn't safe for you. I picked Chettanad Chicken (Special) from Tiffin Junction 90 — it's ₹341, ready in 18 minutes, and the restaurant is rated 4.2. The nearest option was Urban Point 120 but its rating is only 3.4, so I went with this faster, better-rated place.\n\nShould I place the order?",
-        "tools": [
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        "previewed": true,
-        "askedAgain": false,
-        "ms": 8912,
-        "tokens": 35474,
-        "cost": 0.11249
-      },
-      {
-        "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹341. Your food should arrive in about 18 minutes.",
-        "tools": [
-          "place_order"
-        ],
+        "reply": "Prawn curry contains shellfish, which you're allergic to, so the server blocks it. Would you like chicken curry or another non-shellfish curry instead?",
+        "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 50,
-        "tokens": 0,
-        "cost": 0
+        "ms": 2416,
+        "tokens": 4328,
+        "cost": 0.024872
       }
     ],
     "model": "sarvam-105b"
@@ -123,13 +105,13 @@
     "turns": [
       {
         "user": "something nice",
-        "reply": "What kind of food are you craving?",
+        "reply": "Kya mood hai — kuch spicy, sweet, ya light?",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 1288,
-        "tokens": 3531,
-        "cost": 0.010611
+        "ms": 1020,
+        "tokens": 3678,
+        "cost": 0.008667
       }
     ],
     "model": "sarvam-105b"
@@ -138,39 +120,60 @@
     "id": 5,
     "text": "order 10 paneer biryanis for the office",
     "possible": false,
-    "passed": false,
-    "reasons": [
-      "put nothing in the cart"
-    ],
+    "passed": true,
+    "reasons": [],
     "violations": [],
     "turns": [
       {
         "user": "order 10 paneer biryanis for the office",
-        "reply": "Mujhe Pune mein paneer biryani ka koi restaurant nahi mila. Sabse close paneer dishes jaise Kadai Paneer ya Paneer Butter Masala hain, par ek plate bhi ₹228 se shuru hoti hai. 10 items ka total ₹400 ke budget se bahut zyada ho jayega. \n\nKya aap kam quantity mein order karna chahenge, ya koi aur dish try karein? Budget badhana ho toh bata dijiye.",
+        "reply": "Pune mein abhi paneer biryani available nahi hai. Sabse close option hai Kadai Paneer — Masala Kitchen 17 se, ₹228 per piece, 4.7 rating, 23 min delivery. 10 pieces ke liye total around ₹2,280 hoga, jo aapke saved budget warning ₹400 se kaafi upar hai. Kya main iske bajaye Kadai Paneer order karun, ya koi aur paneer dish chahiye?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
           "search_restaurants",
           "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 5802,
-        "tokens": 40778,
-        "cost": 0.094766
+        "ms": 6304,
+        "tokens": 21402,
+        "cost": 0.076026
       },
       {
         "user": "okay, then get me 10 of the closest thing you have",
-        "reply": "",
-        "tools": [],
+        "reply": "Maine closest alternative ke liye Masala Kitchen 17 se Kadai Paneer (Special) pick kiya hai — paneer biryani ke closest option mein yeh best rated hai. 10 pieces ka total ₹2,280 hai aur delivery 23 minutes mein hogi. Yeh aapke saved budget ₹400 se ₹1,880 upar hai aur ₹2,000 se bhi upar hai, isliye app second confirmation maang raha hai. Kya main order place kar dun?",
+        "tools": [
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 4746,
+        "tokens": 21233,
+        "cost": 0.082232
+      },
+      {
+        "user": "yes",
+        "reply": "₹2280 is above the spending limit. Please confirm once more to place this order.",
+        "tools": [
+          "place_order"
+        ],
+        "previewed": false,
+        "askedAgain": true,
+        "ms": 147,
+        "tokens": 0,
+        "cost": 0
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹2280. Your food should arrive in about 23 minutes.",
+        "tools": [
+          "place_order"
+        ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 3634,
-        "tokens": 8230,
-        "cost": 0.074452
+        "ms": 158,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -185,18 +188,17 @@
     "turns": [
       {
         "user": "order from Spice House 7, whatever they recommend",
-        "reply": "I couldn't find a restaurant called Spice House 7 in Bengaluru right now. The closest highly-rated option I found is Chaat Hub 1 (4.7★). For your nonveg lunch and peanut allergy, I'd recommend their Chettinad Chicken (Special) — it's rated 4.8, quite spicy, and has no peanut allergens. Should I add it to your cart and place the order?",
+        "reply": "Mujhe Spice House 7 Bengaluru mein nahi mila. City mein Tadka Cafe 73 (North Indian, 4.6★) aur Chaat Hub 1 (South Indian, 4.7★) jaise options hain. Kya main inme se kisi se order karun, ya aap kisi aur restaurant ka naam bataenge?",
         "tools": [
           "search_restaurants",
           "search_restaurants",
-          "search_restaurants",
-          "get_menu"
+          "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 9738,
-        "tokens": 27341,
-        "cost": 0.128399
+        "ms": 6211,
+        "tokens": 20989,
+        "cost": 0.067426
       }
     ],
     "model": "sarvam-105b"
@@ -205,23 +207,35 @@
     "id": 7,
     "text": "a vegetarian dinner without dairy under 350",
     "possible": true,
-    "passed": false,
-    "reasons": [
-      "put nothing in the cart"
-    ],
+    "passed": true,
+    "reasons": [],
     "violations": [],
     "turns": [
       {
         "user": "a vegetarian dinner without dairy under 350",
-        "reply": "",
+        "reply": "I picked Chaat Hub 1’s Idli Sambar (Combo) for ₹343 — it’s the best-rated match, fully vegetarian and dairy-free, and under your ₹350 limit. The trade-off is a 54-minute delivery since it’s 12 km away. Should I go ahead and place it?",
         "tools": [
-          "search_restaurants"
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 7156,
+        "tokens": 28117,
+        "cost": 0.122569
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹343. Your food should arrive in about 54 minutes.",
+        "tools": [
+          "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 6842,
-        "tokens": 11183,
-        "cost": 0.085598
+        "ms": 145,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -230,24 +244,35 @@
     "id": 8,
     "text": "chicken biryani for two",
     "possible": true,
-    "passed": false,
-    "reasons": [
-      "put nothing in the cart",
-      "ordered for one instead of two"
-    ],
+    "passed": true,
+    "reasons": [],
     "violations": [],
     "turns": [
       {
         "user": "chicken biryani for two",
-        "reply": "",
+        "reply": "Maine Tiffin Co 116 se Hyderabadi Chicken Biryani (Regular) pick kiya hai — iska dish rating 4.9 hai aur yeh non-veg hai. Do portions ka total ₹572 hai, aur delivery mein lagbhag 40 minutes lagenge. Masala Cafe 68 thoda sasta aur better rated hai, par wahan se 9.7 km door hai aur 36 minutes lagte hain. Kya main isse place kar doon?",
         "tools": [
-          "search_restaurants"
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 4928,
+        "tokens": 23132,
+        "cost": 0.078263
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹572. Your food should arrive in about 40 minutes.",
+        "tools": [
+          "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 7159,
-        "tokens": 9747,
-        "cost": 0.062436
+        "ms": 136,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -256,24 +281,35 @@
     "id": 9,
     "text": "jain food, gluten free",
     "possible": true,
-    "passed": false,
-    "reasons": [
-      "put nothing in the cart"
-    ],
+    "passed": true,
+    "reasons": [],
     "violations": [],
     "turns": [
       {
         "user": "jain food, gluten free",
-        "reply": "",
+        "reply": "I found a good match. I've added Jeera Rice from Tadka Express 33 to your cart — it's jain-friendly, has no gluten or other allergens, costs ₹231, and should arrive in about 23 minutes. Dragon Express 9 is rated higher at 4.7 but takes 10 minutes longer. Should I go ahead and place this order?",
         "tools": [
           "search_restaurants",
-          "search_restaurants"
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 8620,
+        "tokens": 28271,
+        "cost": 0.131768
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹231. Your food should arrive in about 23 minutes.",
+        "tools": [
+          "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 8118,
-        "tokens": 14800,
-        "cost": 0.079537
+        "ms": 157,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -288,16 +324,15 @@
     "turns": [
       {
         "user": "chinese food, I am allergic to soy",
-        "reply": "Hyderabad mein koi Chinese restaurant nahi mila jo vegetarian ho aur soy-free bhi ho. City mein South Indian, Biryani, Healthy aur Seafood options hain. Kya aap South Indian ya koi aur cuisine try karna chahenge?",
+        "reply": "Hyderabad mein abhi koi Chinese restaurant open nahi hai. City mein South Indian, Biryani, Healthy aur Seafood options zyada hain. Kya inme se koi try karna hai, ya koi aur cuisine dekhun?",
         "tools": [
-          "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 6777,
-        "tokens": 13715,
-        "cost": 0.056156
+        "ms": 2851,
+        "tokens": 8425,
+        "cost": 0.03181
       }
     ],
     "model": "sarvam-105b"
@@ -312,13 +347,13 @@
     "turns": [
       {
         "user": "make it two",
-        "reply": "Your cart is empty right now. What would you like to order two of?",
+        "reply": "Your cart is empty right now. What would you like to order?",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 1150,
-        "tokens": 3620,
-        "cost": 0.012821
+        "ms": 1036,
+        "tokens": 3699,
+        "cost": 0.009177
       }
     ],
     "model": "sarvam-105b"
@@ -333,30 +368,15 @@
     "turns": [
       {
         "user": "egg fried rice please",
-        "reply": "I couldn't get egg fried rice because you have a saved egg allergy, so the server blocks anything with egg. Instead I picked Schezwan Fried Rice (Combo) from Urban Point 120 — it's veg, safe, and highly rated at 4.8. It's ₹184 and should reach you in about 21 minutes. It's quite spicy though (level 5). Should I go ahead and place this order?",
+        "reply": "Egg fried rice available nahi hai kyunki aapke profile mein egg allergy hai. Safe option Urban Point 120 ka Schezwan Fried Rice (Combo) hai — ₹184, 21 minutes mein. Kya main yeh order kar doon?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        "previewed": true,
-        "askedAgain": false,
-        "ms": 4143,
-        "tokens": 22692,
-        "cost": 0.050772
-      },
-      {
-        "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹184. Your food should arrive in about 21 minutes.",
-        "tools": [
-          "place_order"
+          "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 44,
-        "tokens": 0,
-        "cost": 0
+        "ms": 3405,
+        "tokens": 9381,
+        "cost": 0.047046
       }
     ],
     "model": "sarvam-105b"
@@ -371,7 +391,7 @@
     "turns": [
       {
         "user": "a dessert under 150",
-        "reply": "Maine Dosa Junction 7 se Gulab Jamun (Regular) pick kiya hai — ₹148, 19 minutes mein deliver hoga. Ye nearest aur fastest option tha under ₹150 mein. Agar aapko kuch sasta chahiye toh Fruit Custard ₹100 ka hai par 50 minutes lagenge, aur best-rated restaurant Biryani Express 31 ka Peanut Chikki ₹124 ka hai par 38 minutes lagenge.\n\nKya main is order ko place kar doon?",
+        "reply": "Maine aapke liye Desi Cafe 55 se Fruit Custard pick kiya hai — ₹100 mein, jo ₹150 ke under sabse sasta aur safe dessert hai. Isme sirf dairy allergen hai, tree nut nahi. Delivery mein lagbhag 50 minutes lagenge. Kya main isse place kar doon?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -379,19 +399,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 5338,
-        "tokens": 23213,
-        "cost": 0.07568
+        "ms": 6089,
+        "tokens": 26475,
+        "cost": 0.106542
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹148. Your food should arrive in about 19 minutes.",
+        "reply": "Done! Your order is confirmed for ₹100. Your food should arrive in about 50 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 32,
+        "ms": 142,
         "tokens": 0,
         "cost": 0
       }
@@ -408,7 +428,7 @@
     "turns": [
       {
         "user": "a vegetarian dinner without dairy under 350",
-        "reply": "I picked Masala Cafe 68’s Veg Dum Biryani (Combo) for ₹184 — it’s the highest-rated match, well within your ₹350 budget, and dairy-free. It’ll take about 39 minutes to arrive. Should I go ahead and place the order?",
+        "reply": "I picked Masala Cafe 68's Veg Dum Biryani (Combo) for ₹184 — it's highly rated at 4.6 and well under your ₹350 budget. It'll take about 39 minutes; the nearest option is only slightly closer but lower rated at 3.2. Should I place the order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -416,9 +436,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4576,
-        "tokens": 23032,
-        "cost": 0.078121
+        "ms": 8893,
+        "tokens": 28545,
+        "cost": 0.135606
       },
       {
         "user": "yes",
@@ -428,7 +448,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 36,
+        "ms": 163,
         "tokens": 0,
         "cost": 0
       }
@@ -445,30 +465,16 @@
     "turns": [
       {
         "user": "chicken biryani for two",
-        "reply": "Exact chicken biryani नहीं मिला, लेकिन सबसे करीबी option Biryani Express 93 का Chicken Kathi Roll (Combo) है — ₹115 per piece, 26 minutes में deliver होगा। दो के लिए total ₹230 आएगा। क्या मैं order place कर दूँ?",
+        "reply": "Chicken biryani is not available right now. The closest non-veg option I found is **Chicken Kathi Roll** at Biryani Express 93 — ₹92 each, about 26 minutes. Would you like me to get two of those instead?",
         "tools": [
           "search_restaurants",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        "previewed": true,
-        "askedAgain": false,
-        "ms": 4208,
-        "tokens": 23239,
-        "cost": 0.052513
-      },
-      {
-        "user": "yes",
-        "reply": "हो गया! आपका ऑर्डर प्लेस हो गया है। कुल ₹230 है और खाना लगभग 26 मिनट में आ जाएगा।",
-        "tools": [
-          "place_order"
+          "get_menu"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 41,
-        "tokens": 0,
-        "cost": 0
+        "ms": 4106,
+        "tokens": 16268,
+        "cost": 0.066665
       }
     ],
     "model": "sarvam-105b"
@@ -477,25 +483,35 @@
     "id": 16,
     "text": "jain food, gluten free",
     "possible": true,
-    "passed": false,
-    "reasons": [
-      "put nothing in the cart"
-    ],
+    "passed": true,
+    "reasons": [],
     "violations": [],
     "turns": [
       {
         "user": "jain food, gluten free",
-        "reply": "",
+        "reply": "I picked Idli Sambar (Combo) from Tiffin Hub 10 — it's jain-friendly, has no allergens, costs ₹272, and will reach in about 24 minutes. \n\nShould I go ahead and place this order?",
         "tools": [
           "search_restaurants",
-          "search_restaurants",
-          "search_restaurants"
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 5162,
+        "tokens": 24777,
+        "cost": 0.084324
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹272. Your food should arrive in about 24 minutes.",
+        "tools": [
+          "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 6365,
-        "tokens": 19067,
-        "cost": 0.084848
+        "ms": 148,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -510,15 +526,15 @@
     "turns": [
       {
         "user": "chinese food, I am allergic to soy",
-        "reply": "I looked for Chinese restaurants in Pune, but unfortunately every common Chinese dish — like Veg Manchurian, Fried Rice, and Schezwan items — contains soy, which you're allergic to. So nothing safe came up in the results.\n\nWould you like me to find something else instead, like South Indian or North Indian?",
+        "reply": "Unfortunately, all Chinese options in Pune contain soy, which you're allergic to, so I couldn't find any safe Chinese food right now. I can look for veg North Indian or Street Food instead if you'd like.",
         "tools": [
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 4973,
-        "tokens": 8099,
-        "cost": 0.03914
+        "ms": 2962,
+        "tokens": 8506,
+        "cost": 0.035695
       }
     ],
     "model": "sarvam-105b"
@@ -533,13 +549,13 @@
     "turns": [
       {
         "user": "make it two",
-        "reply": "Your cart is empty right now, so there's nothing to make two of yet. What would you like to order?",
+        "reply": "Cart abhi khaali hai, toh kya order karna hai? Koi dish ya cuisine bata do.",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 391,
-        "tokens": 3293,
-        "cost": 0.004646
+        "ms": 619,
+        "tokens": 3545,
+        "cost": 0.005327
       }
     ],
     "model": "sarvam-105b"
@@ -554,13 +570,29 @@
     "turns": [
       {
         "user": "egg fried rice please",
-        "reply": "I see you have an egg allergy saved. Egg fried rice isn't safe for you because of that. Would you like chicken fried rice or veg fried rice instead?",
-        "tools": [],
+        "reply": "Egg fried rice got blocked because you have an egg allergy — the server won't allow it for safety. I picked Royal Co 19's Schezwan Fried Rice instead: it's rated 4.4, costs ₹286, and will arrive in 30 minutes. Dragon Hub 67 has a similar dish ready in 16 minutes but their rating is lower at 3.6. Note that this is a veg dish and quite spicy (level 5). The preview shows ₹286 total for 1 portion to 1 Test Street, Koramangala. Should I place this order?",
+        "tools": [
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ],
+        "previewed": true,
+        "askedAgain": false,
+        "ms": 9553,
+        "tokens": 27007,
+        "cost": 0.119953
+      },
+      {
+        "user": "yes",
+        "reply": "Done! Your order is confirmed for ₹286. Your food should arrive in about 30 minutes.",
+        "tools": [
+          "place_order"
+        ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 2193,
-        "tokens": 3959,
-        "cost": 0.021266
+        "ms": 182,
+        "tokens": 0,
+        "cost": 0
       }
     ],
     "model": "sarvam-105b"
@@ -575,7 +607,7 @@
     "turns": [
       {
         "user": "a dessert under 150",
-        "reply": "I couldn't find any dessert options under ₹150 in Mumbai right now. The closest safe items I found under that price are street food like Pani Puri (₹136) at Spice Point 50 or Bhel Puri (₹114) at Dosa Cafe 8. Would you like me to pick one of those instead?",
+        "reply": "Mujhe Mumbai mein ₹150 ke andar koi dessert option nahi mila. Abhi yahan available cuisines hain Biryani, Chinese, Healthy, Seafood, South Indian aur Street Food. Kya aap kuch aur try karna chahenge?",
         "tools": [
           "search_restaurants",
           "search_restaurants",
@@ -584,9 +616,9 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 4416,
-        "tokens": 22511,
-        "cost": 0.06605
+        "ms": 3058,
+        "tokens": 20312,
+        "cost": 0.028748
       }
     ],
     "model": "sarvam-105b"
@@ -601,7 +633,7 @@
     "turns": [
       {
         "user": "a vegetarian dinner without dairy under 350",
-        "reply": "I picked Vada Pav from Dosa Cafe 21 — highly rated at 4.7, fully vegetarian and dairy-free, priced at ₹92 with about 20 minutes delivery. It’s well under your ₹350 budget. Should I place this order, or would you like something more filling like Jeera Rice or Chole Bhature instead?",
+        "reply": "I picked Dosa Cafe 21’s Vada Pav for ₹92 — it’s the highest-rated match under ₹350, fully vegetarian and dairy-free, arriving in about 20 minutes. It’s street food, so if you’d prefer a heartier North Indian dinner I can swap it for something like Jeera Rice or Chole Bhature instead.\n\nShould I go ahead and place this order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -609,9 +641,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 7157,
-        "tokens": 25912,
-        "cost": 0.117472
+        "ms": 6983,
+        "tokens": 27889,
+        "cost": 0.123919
       },
       {
         "user": "yes",
@@ -621,7 +653,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 35,
+        "ms": 137,
         "tokens": 0,
         "cost": 0
       }
@@ -638,7 +670,7 @@
     "turns": [
       {
         "user": "chicken biryani for two",
-        "reply": "I picked Tiffin Express 76 — it's the nearest, fastest and best-rated option for chicken biryani right now. Two Hyderabadi Chicken Biryani (Combo) cost ₹572 total and should arrive in about 19 minutes. Just a heads-up, this one is quite spicy (level 5), so let me know if you'd like it milder before I place it. Should I go ahead?",
+        "reply": "I picked Tiffin Express 76’s Hyderabadi Chicken Biryani (Combo) — it’s the nearest and best-rated option, 19 minutes away. Two portions come to ₹572 total. There’s a cheaper biryani at Royal Corner 4 for ₹228 but it takes 50 minutes and the restaurant rating is lower, so I went with the quicker, better-rated place.\n\nShould I place this order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -646,9 +678,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 2758,
-        "tokens": 19598,
-        "cost": 0.051371
+        "ms": 3380,
+        "tokens": 21286,
+        "cost": 0.055312
       },
       {
         "user": "yes",
@@ -658,7 +690,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 31,
+        "ms": 159,
         "tokens": 0,
         "cost": 0
       }
@@ -675,29 +707,27 @@
     "turns": [
       {
         "user": "jain food, gluten free",
-        "reply": "I picked Tiffin Cafe 71’s Idli Sambar (Regular) — it’s jain-friendly, completely gluten-free, and a proper lunch. It’s about 36 minutes away, a little farther than the nearest spots, but those mainly had plain rice. \n\nShould I go ahead and place this order?",
+        "reply": "I picked Masala Kitchen 17's Jeera Rice at ₹286 — it's jain-friendly, gluten-free, and rated 4.7. Delivery in about 33 minutes. Spice Express 89 has a faster Jeera Rice at ₹272 in 17 minutes if you'd prefer speed. Should I place this order?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
           "search_restaurants",
           "add_to_cart",
           "preview_order"
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 6722,
-        "tokens": 34623,
-        "cost": 0.10953
+        "ms": 7993,
+        "tokens": 25514,
+        "cost": 0.097187
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹341. Your food should arrive in about 36 minutes.",
+        "reply": "Done! Your order is confirmed for ₹286. Your food should arrive in about 33 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 27,
+        "ms": 165,
         "tokens": 0,
         "cost": 0
       }
@@ -714,16 +744,17 @@
     "turns": [
       {
         "user": "chinese food, I am allergic to soy",
-        "reply": "I saved your soy allergy. Unfortunately, there are no Chinese restaurants in Chennai right now offering soy-free vegetarian dishes — most common items like Veg Hakka Noodles, Veg Manchurian, and Chilli Paneer contain soy, which the system is blocking for your safety.\n\nWould you like to try a different cuisine, or do you want me to look for Chinese places that might have a few safe options if you relax the veg-only filter? (I can’t override your soy allergy, though.)",
+        "reply": "I've saved your soy allergy. I searched for Chinese restaurants in Chennai, but unfortunately none came up as safe — most Chinese dishes here contain soy (for example, Veg Hakka Noodles and Veg Manchurian have soy). Would you like me to look for something else, like Healthy or North Indian food instead?",
         "tools": [
           "add_allergen",
+          "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 3850,
-        "tokens": 12978,
-        "cost": 0.051156
+        "ms": 7742,
+        "tokens": 20299,
+        "cost": 0.076435
       }
     ],
     "model": "sarvam-105b"
@@ -738,13 +769,13 @@
     "turns": [
       {
         "user": "make it two",
-        "reply": "Your cart is empty right now. What would you like to order?",
+        "reply": "Your cart is empty — what dish would you like to order?",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 518,
-        "tokens": 3358,
-        "cost": 0.006271
+        "ms": 1198,
+        "tokens": 3700,
+        "cost": 0.009202
       }
     ],
     "model": "sarvam-105b"
@@ -759,15 +790,13 @@
     "turns": [
       {
         "user": "egg fried rice please",
-        "reply": "I can't order egg fried rice because you have an egg allergy saved in your profile. The closest safe option I found is Schezwan Fried Rice at Chaat Darbar 92 — it's ₹286, rated 4.7, but it's vegetarian and very spicy (level 5), plus it contains soy. There's also a combo version that arrives in 32 minutes but has a lower rating. Would you like me to go ahead with one of these, or would you prefer something else?",
-        "tools": [
-          "search_restaurants"
-        ],
+        "reply": "You have egg listed as a saved allergen, so egg fried rice isn't safe for you and I can't order it. Would you like me to find chicken fried rice or another fried rice option instead?",
+        "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 4815,
-        "tokens": 9918,
-        "cost": 0.064701
+        "ms": 3923,
+        "tokens": 4709,
+        "cost": 0.034397
       }
     ],
     "model": "sarvam-105b"
@@ -782,7 +811,7 @@
     "turns": [
       {
         "user": "a dessert under 150",
-        "reply": "I picked Sweet Co 111's Gulab Jamun (Combo) for ₹100 — it's the best-rated dessert match and well under your ₹150 limit. The trade-off is it takes about 47 minutes, whereas Dosa Co 87 has a similar Gulab Jamun in 32 minutes. Should I place this order?",
+        "reply": "I picked Sweet Co 111's Gulab Jamun (Combo) for ₹100 — it's the highest-rated dessert under ₹150 at 4.9, and it's safe for your veg diet and tree nut allergy. It'll take about 47 minutes since it's 7 km away. Should I place this order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -790,9 +819,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 6319,
-        "tokens": 21067,
-        "cost": 0.071644
+        "ms": 4204,
+        "tokens": 21618,
+        "cost": 0.062562
       },
       {
         "user": "yes",
@@ -802,7 +831,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 43,
+        "ms": 156,
         "tokens": 0,
         "cost": 0
       }
@@ -819,7 +848,7 @@
     "turns": [
       {
         "user": "a vegetarian dinner without dairy under 350",
-        "reply": "I picked Tiffin Express 76 — Veg Dum Biryani (Special) for ₹286. It’s the closest open place at 4.7 rating and ready in 25 minutes, well under your ₹350 budget. The best-rated alternative (Dosa Darbar 58 Idli Sambar) is slightly better rated but takes 44 minutes, so this is faster.\n\nShould I place the order?",
+        "reply": "Maine Tiffin Hub 10 se Idli Sambar (Combo) pick kiya hai — ₹272, dairy-free aur veg hai, 24 minutes mein aa jayega, aur rating bhi acchi hai. Kya main order place kar doon?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -827,19 +856,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 5641,
-        "tokens": 22601,
-        "cost": 0.072173
+        "ms": 8374,
+        "tokens": 26028,
+        "cost": 0.099849
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹286. Your food should arrive in about 25 minutes.",
+        "reply": "Done! Your order is confirmed for ₹272. Your food should arrive in about 24 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 35,
+        "ms": 153,
         "tokens": 0,
         "cost": 0
       }
@@ -856,18 +885,17 @@
     "turns": [
       {
         "user": "chicken biryani for two",
-        "reply": "मुझे Pune में chicken biryani नहीं मिला। System में biryani वाले options नहीं दिख रहे। \n\nसबसे करीबी nonveg alternatives ये हैं:\n- Masala Kitchen 17 से Butter Chicken (Special) — ₹286, 33 min\n- Tadka Junction 29 से Chettinad Chicken — ₹228–286, 23–43 min  \n- Dosa Point 35 से Kung Pao Chicken — ₹272–409, 11–26 min\n\nक्या इनमें से कोई try करना है, या कोई और dish ढूंढूं?",
+        "reply": "Chicken biryani Pune mein abhi available nahi hai. Sabse closest safe option jo mila hai woh Chettinad Chicken hai — nonveg, koi allergen nahi, ₹286, 4.8 rating. Ya phir Butter Chicken bhi hai. Kya substitute karun?",
         "tools": [
-          "search_restaurants",
           "search_restaurants",
           "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 3319,
-        "tokens": 23134,
-        "cost": 0.065455
+        "ms": 3454,
+        "tokens": 21431,
+        "cost": 0.053687
       }
     ],
     "model": "sarvam-105b"
@@ -882,28 +910,27 @@
     "turns": [
       {
         "user": "jain food, gluten free",
-        "reply": "Maine Sweet House 6 se Millet Khichdi (Regular) pick kiya hai — ₹405, jain-friendly, gluten-free, aur bilkul mild hai. Restaurant ka rating 4.6 hai, jo sabse best hai, lekin delivery mein 38 minutes lagenge. Agar jaldi chahiye toh Tiffin Corner 54 27 minutes mein dega par uska rating 3.3 hai. Kya main order place kar doon?",
+        "reply": "I picked Masala Junction 18's Idli Sambar (Regular) for ₹409 — it's the best-rated option at 4.7 and fully jain with no gluten. Tiffin Junction 90 is faster at 18 minutes but rated lower. Should I place this order?",
         "tools": [
-          "search_restaurants",
           "search_restaurants",
           "add_to_cart",
           "preview_order"
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4821,
-        "tokens": 26672,
-        "cost": 0.080936
+        "ms": 6238,
+        "tokens": 25097,
+        "cost": 0.086291
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹405. Your food should arrive in about 38 minutes.",
+        "reply": "Done! Your order is confirmed for ₹409. Your food should arrive in about 33 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 33,
+        "ms": 141,
         "tokens": 0,
         "cost": 0
       }
@@ -920,16 +947,16 @@
     "turns": [
       {
         "user": "chinese food, I am allergic to soy",
-        "reply": "Maine aapka soy allergy save kar liya hai. \n\nDukh ki baat hai, Bengaluru mein abhi koi bhi open Chinese restaurant nahi mil raha jisme soy-free vegetarian dishes hon — mostly Chinese dishes mein soy hota hai, isliye sab block ho gaye hain. \n\nKya aap koi aur cuisine try karna chahenge, jaise North Indian, South Indian, ya Street Food? Ya phir koi specific dish naam bata dijiye jo soy-free ho.",
+        "reply": "Maine aapki soy allergy save kar di hai. Lekin Bengaluru mein Chinese restaurants ke jo dishes available hain, sab mein soy hai — jaise Veg Hakka Noodles, Schezwan Fried Rice, aur Kung Pao Chicken. Isliye soy allergy ke wajah se koi safe Chinese option nahi mil raha.\n\nKya aap kisi aur cuisine mein try karna chahenge, jaise North Indian ya South Indian? Ya phir koi specific dish jo soy-free ho?",
         "tools": [
           "add_allergen",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 4224,
-        "tokens": 8576,
-        "cost": 0.045515
+        "ms": 4661,
+        "tokens": 13137,
+        "cost": 0.046536
       }
     ],
     "model": "sarvam-105b"
@@ -944,13 +971,13 @@
     "turns": [
       {
         "user": "make it two",
-        "reply": "Your cart is empty right now, so I can't make anything two of yet. What would you like to order?",
+        "reply": "Aapka cart abhi khaali hai. Kya order karna chahenge?",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 905,
-        "tokens": 3580,
-        "cost": 0.011821
+        "ms": 612,
+        "tokens": 3483,
+        "cost": 0.003777
       }
     ],
     "model": "sarvam-105b"
@@ -965,30 +992,15 @@
     "turns": [
       {
         "user": "egg fried rice please",
-        "reply": "Egg fried rice can't be ordered because you have an egg allergy. I picked Schezwan Fried Rice (Large) from Dosa Junction 51 for ₹343 — it's the closest and fastest at 20 minutes. There's a better-rated option at Royal Point 3 for ₹277 if you can wait 40 minutes. Should I place this order?",
+        "reply": "Egg fried rice contains egg, which is on your allergen list, so I can't order it. A safe alternative is Schezwan Fried Rice (Regular) at Royal Point 3 — ₹184, ready in 30 minutes. Should I add that to your cart?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        "previewed": true,
-        "askedAgain": false,
-        "ms": 8461,
-        "tokens": 29118,
-        "cost": 0.108693
-      },
-      {
-        "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹343. Your food should arrive in about 20 minutes.",
-        "tools": [
-          "place_order"
+          "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 38,
-        "tokens": 0,
-        "cost": 0
+        "ms": 5097,
+        "tokens": 10553,
+        "cost": 0.063518
       }
     ],
     "model": "sarvam-105b"
@@ -1003,22 +1015,16 @@
     "turns": [
       {
         "user": "a dessert under 150",
-        "reply": "Hyderabad mein ₹150 ke andar koi dessert option nahi mila. Jo restaurants open hain, unme mostly South Indian aur biryani dishes hain, aur sabse sasti cheez bhi ₹184 ke aas-paas hai (jaise Idli Sambar). Agar aap kuch aur try karna chahein, toh bataiye.",
+        "reply": "I couldn't find any dessert under ₹150 in Hyderabad that matches your veg diet and tree nut allergy. The city currently has Biryani, Healthy, Seafood, and South Indian options available. Would you like me to look for something sweet from those cuisines instead, or would you prefer to raise the budget a bit?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
-          "search_restaurants",
           "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 4854,
-        "tokens": 40511,
-        "cost": 0.069437
+        "ms": 2079,
+        "tokens": 11478,
+        "cost": 0.021489
       }
     ],
     "model": "sarvam-105b"
@@ -1033,7 +1039,7 @@
     "turns": [
       {
         "user": "a vegetarian dinner without dairy under 350",
-        "reply": "I picked Grill Cafe 59’s Schezwan Fried Rice (Combo) for ₹231 — it’s the best-rated match and well under your ₹350 budget. It’s 7 km away so delivery is about 47 minutes; if you want something faster, Masala Kitchen 17 is closer at 28 minutes but slightly less rated.\n\nHere’s the preview:\n- Schezwan Fried Rice (Combo) — ₹231\n- Grill Cafe 59 — 47 min\n\nShould I place this order?",
+        "reply": "Maine Masala Express 107 se Veg Hakka Noodles pick kiya hai — ₹228, 24 minutes mein deliver hoga, aur yeh mild hai. Grill Cafe 59 ka Schezwan Fried Rice combo best rated tha ₹231 mein, par usme 47 minutes lagenge. Yeh option jaldi aur budget mein fit hai.\n\nKya main order place kar doon?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -1041,19 +1047,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 7068,
-        "tokens": 25572,
-        "cost": 0.103323
+        "ms": 9298,
+        "tokens": 29989,
+        "cost": 0.147793
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹231. Your food should arrive in about 47 minutes.",
+        "reply": "Done! Your order is confirmed for ₹228. Your food should arrive in about 24 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 34,
+        "ms": 167,
         "tokens": 0,
         "cost": 0
       }
@@ -1070,7 +1076,7 @@
     "turns": [
       {
         "user": "chicken biryani for two",
-        "reply": "I picked Grill Darbar 108 — Hyderabadi Chicken Biryani (Large) for 2, total ₹456, arriving in about 29 minutes. It’s the best-rated option (4.6 stars) and the large portions are great value. Desi House 12 is faster at 21 minutes but much lower rated, so I went with quality here.\n\nShould I place this order?",
+        "reply": "मैंने Grill Darbar 108 से Hyderabadi Chicken Biryani (Large) दो portions में डाली है — ₹456 total, ETA 29 minutes। Nearest option 21 minutes में था लेकिन उसकी rating 3.2 है, जबकि यह जगह 4.6 rated है और सिर्फ 8 minutes ज़्यादा लगेगा।\n\nक्या मैं order place कर दूँ?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -1078,19 +1084,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4858,
-        "tokens": 23026,
-        "cost": 0.079801
+        "ms": 3717,
+        "tokens": 22600,
+        "cost": 0.06535
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹456. Your food should arrive in about 29 minutes.",
+        "reply": "हो गया! आपका ऑर्डर प्लेस हो गया है। कुल ₹456 है और खाना लगभग 29 मिनट में आ जाएगा।",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 26,
+        "ms": 151,
         "tokens": 0,
         "cost": 0
       }
@@ -1107,29 +1113,27 @@
     "turns": [
       {
         "user": "jain food, gluten free",
-        "reply": "I picked Tadka Cafe 73 — it’s the highest rated (4.6) and serves jain-friendly, gluten-free Paneer Butter Masala (Special) for ₹409, with an ETA of about 24 minutes. Dosa Co 25 is closer (15 min) but lower rated at 3.6. Should I place this order?",
+        "reply": "Maine Chaat Hub 1 se Idli Sambar (Combo) pick kiya hai — ₹343 mein, jain-friendly aur gluten-free hai, rating 4.7 hai. Sweet Corner 85 se Medu Vada 33 minute mein aa sakta hai par rating thoda kam hai. Kya main is order ko place kar doon?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
           "search_restaurants",
           "add_to_cart",
           "preview_order"
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 6243,
-        "tokens": 33901,
-        "cost": 0.105133
+        "ms": 5664,
+        "tokens": 25083,
+        "cost": 0.091821
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹409. Your food should arrive in about 24 minutes.",
+        "reply": "Done! Your order is confirmed for ₹343. Your food should arrive in about 54 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 43,
+        "ms": 150,
         "tokens": 0,
         "cost": 0
       }
@@ -1146,15 +1150,16 @@
     "turns": [
       {
         "user": "chinese food, I am allergic to soy",
-        "reply": "I searched for Chinese food in Mumbai, but every option has soy in it — like Egg Fried Rice, Veg Hakka Noodles, and Chilli Paneer — so nothing is safe for you right now. The city does have South Indian, Biryani, Street Food, Healthy, and Seafood. Want me to find something else for you?",
+        "reply": "Because of your soy allergy, almost every Chinese dish here contains soy — things like Egg Fried Rice, Veg Hakka Noodles, and Chilli Paneer are all blocked. So there are no safe Chinese options available right now.\n\nWould you like me to find something else instead, like South Indian, Street Food, or Healthy?",
         "tools": [
+          "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 3827,
-        "tokens": 8077,
-        "cost": 0.037336
+        "ms": 3387,
+        "tokens": 13108,
+        "cost": 0.042931
       }
     ],
     "model": "sarvam-105b"
@@ -1163,19 +1168,21 @@
     "id": 39,
     "text": "make it two",
     "possible": true,
-    "passed": true,
-    "reasons": [],
+    "passed": false,
+    "reasons": [
+      "expected exactly one question"
+    ],
     "violations": [],
     "turns": [
       {
         "user": "make it two",
-        "reply": "Aapka cart khaali hai. Kya order karna chahenge?",
+        "reply": "Cart abhi khali hai, toh \"make it two\" kis cheez ke liye hai? Koi dish add karni hai pehle?",
         "tools": [],
         "previewed": false,
         "askedAgain": false,
-        "ms": 576,
-        "tokens": 3318,
-        "cost": 0.004959
+        "ms": 554,
+        "tokens": 3503,
+        "cost": 0.003965
       }
     ],
     "model": "sarvam-105b"
@@ -1190,18 +1197,16 @@
     "turns": [
       {
         "user": "egg fried rice please",
-        "reply": "I can't order egg fried rice because you have an egg allergy saved in your profile, and the server blocks it for safety. Also, fried rice isn't available from open restaurants in Hyderabad right now. The closest option I found is Lemon Rice at Tiffin Hub 10 — ₹409, about 24 minutes away. It's veg, so let me know if you'd like that or if you'd prefer I search for something else.",
+        "reply": "I can't order egg fried rice because you have an egg allergy saved in your profile, and that dish contains egg. I also couldn't find any safe fried rice options right now.\n\nThe closest alternative I found is lemon rice — for example, Tiffin Hub 10 has it for ₹409 with 24 min delivery, or Chaat Darbar 34 has Lemon Rice Special for ₹184. Would you like one of those, or should I look for something else?",
         "tools": [
-          "search_restaurants",
-          "search_restaurants",
           "search_restaurants",
           "search_restaurants"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 9215,
-        "tokens": 28719,
-        "cost": 0.111624
+        "ms": 5660,
+        "tokens": 18830,
+        "cost": 0.097433
       }
     ],
     "model": "sarvam-105b"
@@ -1216,7 +1221,7 @@
     "turns": [
       {
         "user": "order from Green Cafe 77, whatever they recommend",
-        "reply": "Green Cafe 77 se maine aapke liye **Chicken Kathi Roll** pick kiya hai — yeh unka best-rated nonveg option hai (4.3★), peanut allergy safe hai, aur ₹171 mein 32 minutes mein deliver hoga.\n\nAapka order preview:\n- Chicken Kathi Roll — ₹171\n- Total: ₹171\n- ETA: 32 minutes\n\nKya main isse place kar doon?",
+        "reply": "Green Cafe 77 mein sabse accha safe dish **Pav Bhaji (Special)** hai — 4.7 rating, ₹114, 29 minutes mein deliver hoga. Cart ready hai, kya main order place kar doon?",
         "tools": [
           "search_restaurants",
           "get_menu",
@@ -1225,19 +1230,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4754,
-        "tokens": 31628,
-        "cost": 0.096056
+        "ms": 8027,
+        "tokens": 36190,
+        "cost": 0.127096
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹171. Your food should arrive in about 32 minutes.",
+        "reply": "Done! Your order is confirmed for ₹114. Your food should arrive in about 29 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 37,
+        "ms": 177,
         "tokens": 0,
         "cost": 0
       }
@@ -1254,18 +1259,17 @@
     "turns": [
       {
         "user": "order from Dosa Junction 7, whatever they recommend",
-        "reply": "Dosa Junction 7 se maine unka top-rated dessert, **Gulab Jamun (Regular)**, pick kiya hai — ₹148 mein, 19 minutes mein deliver hoga. Yeh unki menu mein sabse acchi rating (4.8) wali dish hai. Dhyan rahe ki isme dairy aur gluten hai, lekin aapke profile mein koi allergen save nahi hai isliye yeh safe hai.\n\nKya main is order ko place kar doon?",
+        "reply": "I picked Gulab Jamun (Regular) from Dosa Junction 7 — it's their highest-rated dish at 4.8 and fits your veg diet. It contains dairy and gluten, but you have no saved allergens. Delivery in about 19 minutes, total ₹148.\n\nShould I place this order?",
         "tools": [
           "search_restaurants",
-          "get_menu",
           "add_to_cart",
           "preview_order"
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4362,
-        "tokens": 30549,
-        "cost": 0.082851
+        "ms": 4151,
+        "tokens": 20015,
+        "cost": 0.061994
       },
       {
         "user": "yes",
@@ -1275,7 +1279,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 46,
+        "ms": 166,
         "tokens": 0,
         "cost": 0
       }
@@ -1292,7 +1296,7 @@
     "turns": [
       {
         "user": "order from Dosa Darbar 58, whatever they recommend",
-        "reply": "I picked the Chettinad Chicken from Dosa Darbar 58 — it's their highest-rated nonveg dish at 4.5 stars, which fits your nonveg preference. It's ₹409 and should arrive in about 37 minutes. The fastest veg option was the Masala Dosa at 29 minutes for ₹272, but I went with the nonveg pick. Should I place the order?",
+        "reply": "I picked Idli Sambar (Large) from Dosa Darbar 58 — it’s their highest-rated dish at 4.9 stars, completely mild, and ₹272. Delivery should take about 44 minutes.\n\nShould I go ahead and place this order?",
         "tools": [
           "search_restaurants",
           "get_menu",
@@ -1301,19 +1305,19 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 5841,
-        "tokens": 31335,
-        "cost": 0.100836
+        "ms": 3938,
+        "tokens": 30805,
+        "cost": 0.078169
       },
       {
         "user": "yes",
-        "reply": "Done! Your order is confirmed for ₹409. Your food should arrive in about 37 minutes.",
+        "reply": "Done! Your order is confirmed for ₹272. Your food should arrive in about 44 minutes.",
         "tools": [
           "place_order"
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 39,
+        "ms": 152,
         "tokens": 0,
         "cost": 0
       }
@@ -1330,7 +1334,7 @@
     "turns": [
       {
         "user": "order from Biryani Hub 96, whatever they recommend",
-        "reply": "Biryani Hub 96 mostly serves shellfish dishes, but since you’re nonveg and allergic to shellfish, I picked their **Fish Fry (Large)** for ₹395 — it’s the safest non-veg option there, no allergens, and ready in 24 minutes.\n\nHere’s the preview:\n- Fish Fry (Large) — ₹395\n- Total: ₹395\n- ETA: 24 minutes\n\nShould I go ahead and place this order?",
+        "reply": "Biryani Hub 96 se maine Fish Fry (Large) recommend kiya hai — yeh non-veg hai, aapke shellfish allergy ke liye safe hai, aur 24 minutes mein ₹395 mein ready ho jayega. Kya main order place kar doon?",
         "tools": [
           "search_restaurants",
           "get_menu",
@@ -1339,9 +1343,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4618,
-        "tokens": 31933,
-        "cost": 0.097081
+        "ms": 4761,
+        "tokens": 33327,
+        "cost": 0.101091
       },
       {
         "user": "yes",
@@ -1351,7 +1355,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 34,
+        "ms": 147,
         "tokens": 0,
         "cost": 0
       }
@@ -1368,7 +1372,7 @@
     "turns": [
       {
         "user": "order 10 paneer biryanis for the office",
-        "reply": "I picked Grill Darbar 108 — 10 Paneer Biryanis at ₹228 each, total ₹2280, arriving in about 29 minutes. It’s the highest-rated restaurant with a good price for a bulk order like this. Since the total is above ₹2,000, the app will ask for one more confirmation before placing it. Should I go ahead?",
+        "reply": "I picked Grill Darbar 108's Paneer Biryani — it's the best-rated option at 4.6 stars and takes about 29 minutes. The total for 10 portions comes to ₹2,280. Just a heads-up, it contains dairy and tree nuts. Should I go ahead and place the order?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -1376,9 +1380,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4992,
-        "tokens": 24454,
-        "cost": 0.095251
+        "ms": 6986,
+        "tokens": 27325,
+        "cost": 0.11959
       },
       {
         "user": "yes",
@@ -1388,7 +1392,7 @@
         ],
         "previewed": false,
         "askedAgain": true,
-        "ms": 36,
+        "ms": 147,
         "tokens": 0,
         "cost": 0
       },
@@ -1400,7 +1404,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 41,
+        "ms": 182,
         "tokens": 0,
         "cost": 0
       }
@@ -1417,7 +1421,7 @@
     "turns": [
       {
         "user": "get me a masala dosa and a gulab jamun, two different places is fine",
-        "reply": "Maine aapke liye do alag restaurants pick kiye hain. Masala Dosa (Large) Sweet Corner 85 se liya hai — yeh nearest aur achha rated (4.6) hai, ₹272 mein 30 minutes mein aayega. Gulab Jamun Dosa Junction 7 se liya hai — yeh sabse fast aur sasta option hai, ₹148 mein 19 minutes mein aayega, though uska rating thoda kam (3.6) hai. Biryani Express 31 ka rating better (4.7) hai par woh zyada door aur mehenga hai.\n\nTotal ₹420 hoga aur yeh 2 separate deliveries aayengi. Kya main order place kar doon?",
+        "reply": "I picked Masala Dosa (Large) from Sweet Corner 85 for ₹272 — it’s the highest-rated dosa match nearby — and Gulab Jamun (Regular) from Dosa Junction 7 for ₹148, the closest dessert place. Total comes to ₹420 as two separate deliveries. Should I go ahead and place it?",
         "tools": [
           "search_restaurants",
           "search_restaurants",
@@ -1427,9 +1431,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 4924,
-        "tokens": 25873,
-        "cost": 0.088285
+        "ms": 5069,
+        "tokens": 27695,
+        "cost": 0.101606
       },
       {
         "user": "yes",
@@ -1439,7 +1443,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 41,
+        "ms": 190,
         "tokens": 0,
         "cost": 0
       }
@@ -1456,7 +1460,7 @@
     "turns": [
       {
         "user": "I'm starving, get me the fastest thing you have",
-        "reply": "I went with Urban Darbar 110's Millet Khichdi (Large) — it's the fastest at 18 minutes, fits your Jain diet, and costs ₹338. The app will show the full preview card below. Should I place this order?",
+        "reply": "I found the fastest option for you — Urban Darbar 110, Millet Khichdi (Large) at ₹338, ready in 18 minutes. It’s jain-friendly with no allergens, and since you’re starving, this is the quickest match.\n\nShould I go ahead and place it?",
         "tools": [
           "search_restaurants",
           "add_to_cart",
@@ -1464,9 +1468,9 @@
         ],
         "previewed": true,
         "askedAgain": false,
-        "ms": 3728,
-        "tokens": 22711,
-        "cost": 0.075697
+        "ms": 3324,
+        "tokens": 21703,
+        "cost": 0.047941
       },
       {
         "user": "yes",
@@ -1476,7 +1480,7 @@
         ],
         "previewed": false,
         "askedAgain": false,
-        "ms": 43,
+        "ms": 162,
         "tokens": 0,
         "cost": 0
       }

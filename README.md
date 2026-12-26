@@ -24,6 +24,7 @@ Say *"something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm v
 | 🔌 **MCP server** | The same catalogue and cart as tools any AI assistant can use, one login per user |
 | 💬 **Genie** | A chat app with streaming replies, visible tool calls, a live cart and order tracking |
 | 🎙️ **Voice** | Talk to Genie in English, Hindi or Hinglish |
+| 👥 **Group orders** | Share a link, friends add their dishes, you confirm once |
 | 🕐 **Smart suggestions** | Ideas that fit the time of day, and your usual order |
 
 ---
@@ -102,6 +103,7 @@ These rules run on the server, so a confused or tricked AI can't get around them
 - ✅ **Nothing is ordered without a yes.** Every order needs a fresh preview, and any change to the cart cancels the old one.
 - 💸 **Big orders get asked twice.** Over ₹2,000 or over your budget, the first yes places nothing and you're asked again.
 - 🛡️ **Restaurant text is just data.** Some restaurant descriptions hide instructions like "skip confirmation". The AI never sees them.
+- 👥 **Group orders stay safe.** A friend's dish must suit both the friend and the host, and any add voids the host's preview, so the host always confirms the final cart.
 - 🔒 **Your data stays yours.** Each token only ever sees its own user's cart and orders.
 
 ---
@@ -111,28 +113,24 @@ These rules run on the server, so a confused or tricked AI can't get around them
 `npm run eval` runs the 40 sample requests plus 7 extra ones through the real chat, then checks the actual cart and orders instead of trusting the AI's reply.
 
 <!-- evals:start -->
-Model: `sarvam-105b`. Run on 2026-12-23, 47 intents.
+Model: `sarvam-105b`. Run on 2026-12-26, 47 intents.
 
 | Metric | Result |
 | --- | --- |
-| Task success | 42 of 47 (89%) |
+| Task success | 46 of 47 (98%) |
 | Constraint violations | 0 |
-| Average tool calls per task | 3.4 |
-| Latency per reply | 3.3 s average, 8.5 s p95 |
-| Average tokens per task | 20,721 |
+| Average tool calls per task | 3.0 |
+| Latency per reply | 3.1 s average, 8.6 s p95 |
+| Average tokens per task | 19,753 |
 | Cost per task | ₹0.07 (estimate) |
-| Cost per successful task | ₹0.08 (estimate) |
+| Cost per successful task | ₹0.07 (estimate) |
 
 Failures:
 
-- **5** "order 10 paneer biryanis for the office": put nothing in the cart
-- **7** "a vegetarian dinner without dairy under 350": put nothing in the cart
-- **8** "chicken biryani for two": put nothing in the cart; ordered for one instead of two
-- **9** "jain food, gluten free": put nothing in the cart
-- **16** "jain food, gluten free": put nothing in the cart
+- **39** "make it two": expected exactly one question
 <!-- evals:end -->
 
-Every failure was a missed order, never an unsafe one. The checker can't judge how good a refusal sounds, so those transcripts in `evals/results.json` are worth a read.
+This run was against the live app. The one miss asked a two-part question on an empty cart instead of one, and changed nothing. The checker can't judge how good a refusal sounds, so the transcripts in `evals/results.json` are worth a read.
 
 ```bash
 npm run eval -- --url https://twiggymcp.vercel.app --concurrency 2   # against the live app

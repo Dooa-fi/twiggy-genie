@@ -1,7 +1,7 @@
 "use client";
 
-import { Minus, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Minus, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { api, errorText } from "@/lib/client";
 import { rupees } from "@/lib/money";
 import { deliveryLoad, deliveryUnits, MAX_QUANTITY, DELIVERY_LIMIT } from "@/lib/capacity";
@@ -23,6 +23,24 @@ export function CartPanel({ user, cart, onCart, onCheckout, busy, refreshing }: 
   const [editing, setEditing] = useState(false);
 
   const [draft, setDraft] = useState<{ id: string; text: string } | null>(null);
+  const [invite, setInvite] = useState("");
+
+  async function share() {
+    try {
+      const { url } = await api<{ url: string }>("/api/group", "POST");
+      setInvite(url);
+      await navigator.clipboard?.writeText(url).catch(() => {});
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+
+  // Friends add from the shared link, so keep the cart fresh while it is open.
+  useEffect(() => {
+    if (!invite) return;
+    const timer = setInterval(() => api<Cart>("/api/cart").then(onCart).catch(() => {}), 8000);
+    return () => clearInterval(timer);
+  }, [invite, onCart]);
 
   async function change(dishId: string, quantity?: number, cooking_note?: string) {
     setEditing(true);
@@ -102,6 +120,8 @@ export function CartPanel({ user, cart, onCart, onCheckout, busy, refreshing }: 
       <p role="alert" className="mt-3 font-semibold text-tomato empty:hidden">{error}</p>
 
       <div className="mt-auto pt-6">
+        <button type="button" onClick={share} className="btn flex w-full items-center justify-center gap-2"><Users aria-hidden className="size-4" />Invite friends</button>
+        {invite && <p className="mt-2 text-sm text-muted [overflow-wrap:anywhere]">Link copied. Friends add dishes here: <a href={invite} className="underline">{invite}</a></p>}
         {cart.items.length > 0 && (
           <>
             {user.budget && <BudgetBar total={cart.total} budget={user.budget} />}
