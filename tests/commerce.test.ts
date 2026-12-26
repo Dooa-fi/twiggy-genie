@@ -73,6 +73,9 @@ test("taste and filler words in a query become filters instead of empty results"
   expect((await searchRestaurants(user, { query: "pizza" })).restaurants).toHaveLength(0);
   expect((await searchRestaurants(user, { query: "paneer pizza" })).query_match).toBe("some_words");
   expect((await searchRestaurants(user, { cuisine: "south-indian" })).total_restaurants).toBeGreaterThan(0);
+  const free = (await searchRestaurants(user, { query: "gluten free dosa without dairy", limit: 20 })).restaurants.flatMap((r) => r.matching_dishes);
+  expect(free.length).toBeGreaterThan(0);
+  expect(free.every((d) => /dosa/i.test(d.name) && !d.allergens.includes("gluten") && !d.allergens.includes("dairy"))).toBe(true);
 });
 
 test("a named dish is compared across every restaurant, nearest first", async () => {

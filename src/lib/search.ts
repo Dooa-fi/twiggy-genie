@@ -40,7 +40,16 @@ const words = (text: string) => (text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu
 
 // Taste words in a query become filters. Filler words never name a dish.
 const TASTE = new Map<string, Partial<SearchFilters>>([["spicy", { min_spice: 3 }], ["mild", { max_spice: 1 }], ["vegetarian", { veg_only: true }]]);
-const FILLER = new Set(["something", "anything", "some", "any", "dish", "food", "meal", "item", "order", "want", "get", "me", "a", "an", "the", "for", "with", "and", "please", "good", "nice", "tasty", "under"]);
+const FILLER = new Set(["something", "anything", "some", "any", "dish", "food", "meal", "item", "order", "want", "get", "me", "a", "an", "the",
+  "for", "with", "and", "please", "good", "nice", "tasty", "under", "light", "jain", "no", "without", "free"]);
+
+/** Splits a query into dish words and the filters hidden in it: "spicy", "mild", "gluten free", "no peanuts". */
+function readQuery(query: string) {
+  const all = words(query);
+  const avoid = all.filter((w, i) => ["no", "without"].includes(all[i - 1]) || all[i + 1] === "free");
+  const asked = all.filter((w) => !FILLER.has(w) && !TASTE.has(w) && !avoid.includes(w));
+  return { asked, avoid, filters: Object.assign({}, ...all.map((w) => TASTE.get(w))) as Partial<SearchFilters> };
+}
 
 const letters = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "");
 
@@ -52,8 +61,7 @@ type QueryMatch = "all_words" | "restaurant_or_cuisine" | "some_words" | "none";
  * Restaurant and cuisine names count only when no dish has every word. Last come the dishes
  * with the most words in common, so "paneer dishes" still finds paneer, labelled some_words.
  */
-function matchQuery(rows: Row[], query: string): { rows: Row[]; match: QueryMatch } {
-  const asked = words(query).filter((w) => !FILLER.has(w) && !TASTE.has(w));
+function matchQuery(rows: Row[], asked: string[]): { rows: Row[]; match: QueryMatch } {
   if (asked.length === 0) return { rows, match: "all_words" };
   const known = new Set(rows.flatMap((r) => words(`${r.dishes.name} ${r.restaurants.name} ${r.restaurants.cuisine}`)));
   const wanted = asked.filter((w) => known.has(w));
@@ -121,15 +129,15 @@ function pickFor(priority: Priority, matches: Match[]) {
 
 /** Finds safe dishes in the user's city across every restaurant, then groups them by restaurant. */
 export async function searchRestaurants(user: User, asked: SearchFilters) {
-  const implied = words(asked.query ?? "").map((w) => TASTE.get(w));
-  const filters: SearchFilters = Object.assign({}, ...implied, asked);
+  const parsed = asked.query ? readQuery(asked.query) : null;
+  const filters: SearchFilters = { ...parsed?.filters, ...asked };
   const rows = await db.select().from(dishes)
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
     .where(eq(restaurants.city, user.city));
 
-  const rules = { diet: user.diet, allergens: normalizeAllergens([...user.allergens, ...(filters.exclude_allergens ?? [])]) };
+  const rules = { diet: user.diet, allergens: normalizeAllergens([...user.allergens, ...(filters.exclude_allergens ?? []), ...(parsed?.avoid ?? [])]) };
   const cuisine = filters.cuisine && letters(filters.cuisine);
-  const query = filters.query ? matchQuery(rows, filters.query) : { rows, match: null };
+  const query = parsed ? matchQuery(rows, parsed.asked) : { rows, match: null };
   const closed = new Set<string>();
   const hidden = new Set<string>();
   const matches: Match[] = [];
