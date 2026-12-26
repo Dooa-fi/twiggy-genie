@@ -122,11 +122,6 @@ export async function addToCart(owner: User, dishId: string, quantity: number, o
   });
 }
 
-/** Sets an exact quantity. Zero removes the dish. */
-export async function setQuantity(owner: User, dishId: string, quantity: number) {
-  return updateCartItem(owner, dishId, { quantity });
-}
-
 export async function updateCartItem(owner: User, dishId: string, { quantity, cooking_note }: { quantity?: number; cooking_note?: string }) {
   if (quantity === undefined && cooking_note === undefined) throw new AppError("EMPTY_UPDATE", "Provide quantity or cooking_note.");
   return db.transaction(async (tx) => {

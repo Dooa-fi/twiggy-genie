@@ -39,7 +39,7 @@ export function untrackedAllergens(allergens: string[]): string[] {
 
 type DishFacts = Pick<Dish, "name" | "vegType" | "jainFriendly" | "allergens">;
 type Rules = { diet: Diet; allergens: string[] };
-export type Problem = { code: "ALLERGEN_BLOCKED" | "DIET_BLOCKED"; message: string };
+type Problem = { code: "ALLERGEN_BLOCKED" | "DIET_BLOCKED"; message: string };
 
 function fitsDiet(dish: DishFacts, diet: Diet): boolean {
   switch (diet) {

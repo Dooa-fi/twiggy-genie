@@ -11,7 +11,7 @@ const STAGES = [
 ] as const;
 
 export const ORDER_STATUSES = [...STAGES.map((s) => s.status), "CANCELLED"] as const;
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 type Timing = { placedAt: Date; cancelledAt: Date | null };
 

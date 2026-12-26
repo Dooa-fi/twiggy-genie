@@ -7,7 +7,7 @@ import type { User } from "@/db/schema";
 import { createEvalUser, evalProfileInput } from "@/lib/profile";
 import { issueToken } from "@/lib/tokens";
 
-export type RawDish = (typeof dishesJson)[number];
+type RawDish = (typeof dishesJson)[number];
 export const allDishes: RawDish[] = dishesJson;
 export const restaurantById = new Map(restaurantsJson.map((r) => [r.id, r]));
 

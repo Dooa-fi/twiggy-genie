@@ -21,7 +21,7 @@ export const searchFilters = z.object({
   limit: z.number().int().min(1).max(20).optional().describe("Number of restaurants, default 5"),
 });
 export type SearchFilters = z.infer<typeof searchFilters>;
-export type Priority = NonNullable<SearchFilters["sort_by"]>;
+type Priority = NonNullable<SearchFilters["sort_by"]>;
 
 const DISHES_PER_RESTAURANT = 3;
 
@@ -38,23 +38,34 @@ const dishWords: Record<string, string> = {
 const words = (text: string) => (text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [])
   .map(w => Object.hasOwn(dishWords, w) ? dishWords[w] : w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w);
 
-const hasWords = (wanted: string[], text: string) => {
-  const found = words(text);
-  return wanted.length > 0 && wanted.every(word => found.includes(word));
-};
+// Taste words in a query become filters. Filler words never name a dish.
+const TASTE = new Map<string, Partial<SearchFilters>>([["spicy", { min_spice: 3 }], ["mild", { max_spice: 1 }], ["vegetarian", { veg_only: true }]]);
+const FILLER = new Set(["something", "anything", "some", "any", "dish", "food", "meal", "item", "order", "want", "get", "me", "a", "an", "the", "for", "with", "and", "please", "good", "nice", "tasty", "under"]);
+
+const letters = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "");
 
 type Row = { dishes: Dish; restaurants: Restaurant };
+type QueryMatch = "all_words" | "restaurant_or_cuisine" | "some_words" | "none";
 
 /**
  * Dish names win. "dosa" should find dosas, not the parathas at a place called "Dosa Co".
- * Restaurant and cuisine names count only when no dish in the city has those words.
+ * Restaurant and cuisine names count only when no dish has every word. Last come the dishes
+ * with the most words in common, so "paneer dishes" still finds paneer, labelled some_words.
  */
-function matchQuery(rows: Row[], query: string | undefined): Row[] {
-  if (!query) return rows;
-  const wanted = words(query);
-  const byDish = rows.filter((row) => hasWords(wanted, row.dishes.name));
-  if (byDish.length > 0) return byDish;
-  return rows.filter(({ dishes: d, restaurants: r }) => hasWords(wanted, `${d.name} ${r.name} ${r.cuisine}`));
+function matchQuery(rows: Row[], query: string): { rows: Row[]; match: QueryMatch } {
+  const asked = words(query).filter((w) => !FILLER.has(w) && !TASTE.has(w));
+  if (asked.length === 0) return { rows, match: "all_words" };
+  const known = new Set(rows.flatMap((r) => words(`${r.dishes.name} ${r.restaurants.name} ${r.restaurants.cuisine}`)));
+  const wanted = asked.filter((w) => known.has(w));
+  const score = (text: string) => { const found = words(text); return wanted.filter((w) => found.includes(w)).length; };
+  const byDish = rows.map((r) => score(r.dishes.name));
+  if (wanted.length > 0 && wanted.length === asked.length) {
+    if (byDish.includes(wanted.length)) return { rows: rows.filter((_, i) => byDish[i] === wanted.length), match: "all_words" };
+    const byPlace = rows.filter((r) => score(`${r.dishes.name} ${r.restaurants.name} ${r.restaurants.cuisine}`) === wanted.length);
+    if (byPlace.length > 0) return { rows: byPlace, match: "restaurant_or_cuisine" };
+  }
+  const best = Math.max(0, ...byDish);
+  return best > 0 ? { rows: rows.filter((_, i) => byDish[i] === best), match: "some_words" } : { rows: [], match: "none" };
 }
 
 /** What the outside world may see. `description` is left out on purpose: it is untrusted text. */
@@ -109,19 +120,22 @@ function pickFor(priority: Priority, matches: Match[]) {
 }
 
 /** Finds safe dishes in the user's city across every restaurant, then groups them by restaurant. */
-export async function searchRestaurants(user: User, filters: SearchFilters) {
+export async function searchRestaurants(user: User, asked: SearchFilters) {
+  const implied = words(asked.query ?? "").map((w) => TASTE.get(w));
+  const filters: SearchFilters = Object.assign({}, ...implied, asked);
   const rows = await db.select().from(dishes)
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
     .where(eq(restaurants.city, user.city));
 
   const rules = { diet: user.diet, allergens: normalizeAllergens([...user.allergens, ...(filters.exclude_allergens ?? [])]) };
-  const cuisine = filters.cuisine?.trim().toLowerCase();
+  const cuisine = filters.cuisine && letters(filters.cuisine);
+  const query = filters.query ? matchQuery(rows, filters.query) : { rows, match: null };
   const closed = new Set<string>();
   const hidden = new Set<string>();
   const matches: Match[] = [];
 
-  for (const { dishes: dish, restaurants: restaurant } of matchQuery(rows, filters.query)) {
-    if (cuisine && restaurant.cuisine.toLowerCase() !== cuisine) continue;
+  for (const { dishes: dish, restaurants: restaurant } of query.rows) {
+    if (cuisine && letters(restaurant.cuisine) !== cuisine) continue;
     if (!restaurant.isOpen) { closed.add(restaurant.name); continue; }
 
     const view = publicDish(dish, restaurant, user);
@@ -147,6 +161,7 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
     city: user.city,
     // Lets the agent say what is available when the city has no such food.
     cuisines_in_city: [...new Set(rows.map((row) => row.restaurants.cuisine))].sort(),
+    query_match: query.match,
     total_restaurants: byRestaurant.size,
     picks: matches.length === 0 ? null : {
       nearest: pickFor("nearest", matches),

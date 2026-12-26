@@ -42,6 +42,8 @@ const pick = z.object({
 export const searchResult = z.object({
   city: z.string(),
   cuisines_in_city: z.array(z.string()),
+  query_match: z.enum(["all_words", "restaurant_or_cuisine", "some_words", "none"]).nullable()
+    .describe("some_words: only some query words matched dish names, so say these are the closest options. none: nothing matched."),
   total_restaurants: z.number(),
   picks: z.object({ nearest: pick, fastest: pick, best_rated: pick, cheapest: pick }).nullable()
     .describe("The winning dish for each priority, across every match. The same dish can win several."),

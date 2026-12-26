@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { db } from "@/db";
 import { confirmations, orders, type User } from "@/db/schema";
-import { addToCart, getCart, setQuantity } from "@/lib/cart";
+import { addToCart, getCart, updateCartItem } from "@/lib/cart";
 import { orderCalendar } from "@/lib/order-calendar";
 import { cancelOrder, getOrder, getUsual, listOrders, placeOrder, previewOrder, type Order } from "@/lib/orders";
 import { addAllergens, evalProfileInput, profileInput, publicProfile, updateProfile } from "@/lib/profile";
@@ -63,6 +63,18 @@ test("search understands plurals", async () => {
   expect((await searchRestaurants(user, { query: "paneer biryanis" })).restaurants.length).toBeGreaterThan(0);
 });
 
+test("taste and filler words in a query become filters instead of empty results", async () => {
+  const user = await newUser({ diet: "veg", city: "Bengaluru" });
+  const spicy = await searchRestaurants(user, { query: "spicy paneer dish" });
+  const dishes = spicy.restaurants.flatMap((r) => r.matching_dishes);
+  expect(dishes.length).toBeGreaterThan(0);
+  expect(dishes.every((d) => /paneer/i.test(d.name) && d.spice_level >= 3)).toBe(true);
+  expect((await searchRestaurants(user, { query: "something spicy" })).query_match).toBe("all_words");
+  expect((await searchRestaurants(user, { query: "pizza" })).restaurants).toHaveLength(0);
+  expect((await searchRestaurants(user, { query: "paneer pizza" })).query_match).toBe("some_words");
+  expect((await searchRestaurants(user, { cuisine: "south-indian" })).total_restaurants).toBeGreaterThan(0);
+});
+
 test("a named dish is compared across every restaurant, nearest first", async () => {
   const user = await newUser({ city: "Pune", diet: "nonveg" });
   const all = { query: "pav bhaji", limit: 20 };
@@ -112,12 +124,12 @@ test("exact quantities and atomic replacement", async () => {
   const first = pick("Mumbai", () => true);
   const other = pick("Mumbai", (d) => d.restaurant_id !== first.restaurant_id);
   await addToCart(user, first.id, 1);
-  expect((await setQuantity(user, first.id, 2)).total).toBe(first.price * 2);
+  expect((await updateCartItem(user, first.id, { quantity: 2 })).total).toBe(first.price * 2);
   await expect(addToCart(user, first.id, 19)).rejects.toEqual(fails("TOO_MANY"));
   expect((await getCart(user)).items[0].quantity).toBe(2);
   const replaced = await addToCart(user, other.id, 1, { replaceCart: true });
   expect(replaced.items.map((i) => i.dish_id)).toEqual([other.id]);
-  expect((await setQuantity(user, other.id, 0)).items).toHaveLength(0);
+  expect((await updateCartItem(user, other.id, { quantity: 0 })).items).toHaveLength(0);
 });
 
 test("a delivery limit covers repeated adds, edits and different dishes at the same restaurant", async () => {
@@ -128,7 +140,7 @@ test("a delivery limit covers repeated adds, edits and different dishes at the s
   await addToCart(user, a.id, 10);
   await addToCart(user, b.id, 5);
   await expect(addToCart(user, a.id, 1)).rejects.toEqual(fails("TOO_MANY"));
-  await expect(setQuantity(user, b.id, 6)).rejects.toEqual(fails("TOO_MANY"));
+  await expect(updateCartItem(user, b.id, { quantity: 6 })).rejects.toEqual(fails("TOO_MANY"));
   await expect(addToCart(user, c.id, 16, { replaceCart: true })).rejects.toEqual(fails("TOO_MANY"));
   const cart = await addToCart(user, c.id, 15);
   expect(cart.items.map(i => i.quantity)).toEqual([10, 5, 15]);
@@ -215,7 +227,7 @@ test("changing the cart or the allergies after the preview stops the order", asy
   const dish = pick("Hyderabad", (d) => d.allergens.includes("dairy") && cheap(d));
   await addToCart(user, dish.id, 1);
   const preview = await previewOrder(user);
-  await setQuantity(user, dish.id, 2);
+  await updateCartItem(user, dish.id, { quantity: 2 });
   await expect(placeOrder(user, preview.confirmation_id)).rejects.toEqual(fails("CART_CHANGED"));
 
   const second = await previewOrder(user);
@@ -342,8 +354,8 @@ test("an allergy added after the item blocks increases but still permits removal
   const dish = pick("Pune", (d) => d.allergens.length > 0);
   await addToCart(user, dish.id, 1);
   await addAllergens(user.id, dish.allergens);
-  await expect(setQuantity(user, dish.id, 2)).rejects.toEqual(fails("UNSAFE_CART"));
-  expect((await setQuantity(user, dish.id, 0)).items).toHaveLength(0);
+  await expect(updateCartItem(user, dish.id, { quantity: 2 })).rejects.toEqual(fails("UNSAFE_CART"));
+  expect((await updateCartItem(user, dish.id, { quantity: 0 })).items).toHaveLength(0);
 });
 
 test("spoken Hindi dish names constrain search and unknown names cannot match every dish", async () => {

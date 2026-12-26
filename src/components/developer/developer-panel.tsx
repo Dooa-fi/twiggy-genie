@@ -11,7 +11,7 @@ import { ConnectAssistant } from "./connect-assistant";
 /* eslint-disable @typescript-eslint/no-explicit-any -- JSON schemas and raw responses, only for display */
 type Tool = { name: string; description?: string; inputSchema: any; outputSchema?: any; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } };
 type Info = { routes: { group: string; routes: ApiRoute[] }[]; tools: Tool[] };
-export type PanelTab = "api" | "mcp" | "cost";
+type PanelTab = "api" | "mcp" | "cost";
 
 const TABS: { id: PanelTab; label: string; icon: typeof Plug }[] = [
   { id: "api", label: "API routes", icon: Braces },
