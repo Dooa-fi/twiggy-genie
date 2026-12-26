@@ -234,7 +234,7 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
                     <Message key={message.id} cart={cart} message={message} latest={i === messages.length - 1} busy={busy || voice.inCall}
                       onSend={send} onYes={() => send(YES)} onChange={askForChange} />
                   ))}
-                  {status === "submitted" && <Waiting />}
+                  {status === "submitted" && messages.at(-1)?.role === "user" && <Waiting />}
                   {(error || chatError) && <p role="alert" className="rounded-2xl bg-tomato-soft px-4 py-3 text-tomato">{error ? readChatError(error) : chatError}</p>}
                   
                 </div>
