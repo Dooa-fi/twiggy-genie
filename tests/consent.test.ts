@@ -3,7 +3,7 @@ import { approvedConfirmation, isYes } from "@/agent/consent";
 import type { AgentMessage } from "@/agent/types";
 
 describe("isYes", () => {
-  test.each(["yes", "Yes!", "yes, yes", "go for it", "please do it", "do it", "कर दो", "हाँ भाई, order place कर दो।", "हाँ भाई ऑर्डर प्लेस कर दो", "haan bhai order place kar do", "प्लीज़ कर दो", "yes, place the order", "ok go ahead", "haan kar do", "theek hai", "हाँ", "Confirm", "sounds good to me"])("%s", (text) => {
+  test.each(["yes", "Yes!", "yes, yes", "go for it", "please do it", "do it", "कर दो", "हाँ भाई, order place कर दो।", "हाँ भाई ऑर्डर प्लेस कर दो", "haan bhai order place kar do", "प्लीज़ कर दो", "yes, place the order", "ok go ahead", "haan kar do", "theek hai", "हाँ", "Confirm", "sounds good to me", "ऑर्डर कर दो अब", "कर दीजिए, कर दीजिए", "यस"])("%s", (text) => {
     expect(isYes(text)).toBe(true);
   });
   test.each([
@@ -27,6 +27,16 @@ test("a bare yes is only valid for the preceding server preview", () => {
   expect(approvedConfirmation([preview, yes])).toBe("cnf_preview");
   expect(approvedConfirmation([preview, yes, reply("view_cart", {}), yes])).toBeUndefined();
   expect(approvedConfirmation([preview, yes, reply("place_order", { structuredContent: {} }), yes])).toBeUndefined();
+});
+
+test("a yes after the agent re-asks in words still matches the preview", () => {
+  const preview = reply("preview_order", { structuredContent: { confirmation_id: "cnf_preview" } });
+  const say = (role: "user" | "assistant", text: string): AgentMessage => ({ id: text, role, parts: [{ type: "text", text }] });
+  const reask = say("assistant", "Shall I place it?");
+  expect(approvedConfirmation([preview, say("user", "very good"), reask, say("user", "कर दीजिए")])).toBe("cnf_preview");
+  expect(approvedConfirmation([preview, yes, reask, say("user", "हाँ, ऑर्डर प्लेस कर दीजिए")])).toBe("cnf_preview");
+  expect(approvedConfirmation([preview, say("user", "no wait"), reask, yes])).toBeUndefined();
+  expect(approvedConfirmation([preview, say("user", "नहीं"), reask, yes])).toBeUndefined();
 });
 
 test("the second answer authorizes the replacement id only", () => {
