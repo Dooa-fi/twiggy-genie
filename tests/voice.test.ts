@@ -62,10 +62,10 @@ test("Deepgram hears Hinglish with Nova-3 and speaks English, leaving Hindi to B
 test("each pipeline names its parts and the chains cost a fraction of managed agents", async () => {
   const { availablePipelines, PIPELINES } = await import("@/lib/voice-pipelines");
   const cost = Object.fromEntries(PIPELINES.map((p) => [p.id, p.perMinute]));
-  expect(Math.max(cost["chain-deepgram"], cost["chain-mixed"], cost["chain-sarvam"])).toBeLessThan(cost["agent-sarvam"] / 3);
+  expect(Math.max(cost["chain-deepgram"], cost["chain-sarvam"])).toBeLessThan(cost["agent-sarvam"] / 3);
   expect(availablePipelines({ transcribe: "sarvam", speak: "sarvam" }).map((p) => p.id)).toEqual(["chain-sarvam"]);
   expect(availablePipelines({ transcribe: "sarvam", speak: "sarvam", deepgramSpeech: true, managed: true }).map((p) => p.id))
-    .toEqual(["chain-deepgram", "chain-mixed", "chain-sarvam", "agent-sarvam"]);
+    .toEqual(["chain-deepgram", "chain-sarvam", "agent-sarvam"]);
 });
 
 test("a failing speech service gives a plain message", async () => {
@@ -265,4 +265,13 @@ test("a call ends on a plain goodbye or once an order is placed", async () => {
   }] });
   expect(orderPlaced(reply({ structuredContent: { order_id: "ord_1" } }))).toBe(true);
   expect(orderPlaced(reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: { code: "ASK_AGAIN" } }) }] }))).toBe(false);
+});
+
+test("long replies are spoken sentence by sentence and never cut short", async () => {
+  const { sentences } = await import("@/components/voice/speech");
+  expect(sentences("Rasmalai for 126 rupees. Gulab jamun for 100 rupees। Shall I add one?")).toEqual(["Rasmalai for 126 rupees.", "Gulab jamun for 100 rupees। Shall I add one?"]);
+  const long = Array.from({ length: 30 }, (_, i) => `Dish ${i} costs ${100 + i} rupees.`).join(" ");
+  const chunks = sentences(long);
+  expect(chunks.join(" ")).toBe(long);
+  expect(chunks.every((c) => c.length <= 240)).toBe(true);
 });

@@ -13,7 +13,7 @@
  * uses about ₹0.08 of sarvam-105b tokens.
  */
 export type SpeechProvider = "sarvam" | "deepgram";
-export type PipelineId = "chain-deepgram" | "chain-mixed" | "chain-sarvam" | "agent-sarvam" | "agent-deepgram";
+export type PipelineId = "chain-deepgram" | "chain-sarvam" | "agent-sarvam" | "agent-deepgram";
 
 const USD_TO_INR = 88;
 const SPOKEN_MINUTES = 35 / 60;
@@ -28,18 +28,18 @@ const chain = (stt: SpeechProvider, tts: SpeechProvider) =>
 export type Pipeline = {
   id: PipelineId;
   label: string;
-  parts: string;
+  /** Speech to text, language model, text to speech. A managed agent is one service. */
+  parts: { stt: string; llm: string; tts: string } | { agent: string };
   /** Estimated rupees per minute of conversation. */
   perMinute: number;
   speech?: { stt: SpeechProvider; tts: SpeechProvider };
 };
 
 export const PIPELINES: Pipeline[] = [
-  { id: "chain-deepgram", label: "Cheapest", parts: "Deepgram Nova-3 → Sarvam 105B → Deepgram Aura (Hindi replies use Bulbul)", perMinute: chain("deepgram", "deepgram"), speech: { stt: "deepgram", tts: "deepgram" } },
-  { id: "chain-mixed", label: "Fast, Indian voice", parts: "Deepgram Nova-3 → Sarvam 105B → Sarvam Bulbul", perMinute: chain("deepgram", "sarvam"), speech: { stt: "deepgram", tts: "sarvam" } },
-  { id: "chain-sarvam", label: "All Sarvam", parts: "Sarvam Saaras → Sarvam 105B → Sarvam Bulbul", perMinute: chain("sarvam", "sarvam"), speech: { stt: "sarvam", tts: "sarvam" } },
-  { id: "agent-sarvam", label: "Sarvam Voice Agent", parts: "Managed by Sarvam, one socket", perMinute: 3.5 },
-  { id: "agent-deepgram", label: "Deepgram Voice Agent", parts: "Managed by Deepgram, one socket", perMinute: 0.075 * USD_TO_INR },
+  { id: "chain-deepgram", label: "Cheapest", parts: { stt: "Deepgram Nova-3", llm: "Sarvam 105B", tts: "Deepgram Aura (Hindi in Sarvam Bulbul)" }, perMinute: chain("deepgram", "deepgram"), speech: { stt: "deepgram", tts: "deepgram" } },
+  { id: "chain-sarvam", label: "All Sarvam", parts: { stt: "Sarvam Saaras", llm: "Sarvam 105B", tts: "Sarvam Bulbul" }, perMinute: chain("sarvam", "sarvam"), speech: { stt: "sarvam", tts: "sarvam" } },
+  { id: "agent-sarvam", label: "Sarvam Voice Agent", parts: { agent: "Sarvam Voice Agents, one managed socket" }, perMinute: 3.5 },
+  { id: "agent-deepgram", label: "Deepgram Voice Agent", parts: { agent: "Deepgram Voice Agent API, one managed socket" }, perMinute: 0.075 * USD_TO_INR },
 ];
 
 export type VoiceServices = { managed?: boolean; deepgram?: boolean; deepgramSpeech?: boolean; transcribe: string | null; speak: string | null };
@@ -48,7 +48,6 @@ export type VoiceServices = { managed?: boolean; deepgram?: boolean; deepgramSpe
 export function availablePipelines(services: VoiceServices) {
   const sarvam = !!services.transcribe;
   return PIPELINES.filter(({ id }) => ({
-    "chain-mixed": sarvam && !!services.deepgramSpeech,
     "chain-sarvam": sarvam,
     "chain-deepgram": sarvam && !!services.deepgramSpeech,
     "agent-sarvam": !!services.managed,
@@ -57,3 +56,6 @@ export function availablePipelines(services: VoiceServices) {
 }
 
 export const rupeesPerMinute = (value: number) => `₹${value.toFixed(2)}/min`;
+
+/** "Deepgram Nova-3 → Sarvam 105B → Deepgram Aura", for tables and tooltips. */
+export const describe = ({ parts }: Pipeline) => "agent" in parts ? parts.agent : `${parts.stt} → ${parts.llm} → ${parts.tts}`;

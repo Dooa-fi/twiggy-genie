@@ -258,7 +258,8 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
     await active.say(reply.startsWith(lead.current) ? reply.slice(lead.current.length).trim() : text);
     if (active !== speaker.current || id !== playback.current) return;
     if (demo.current || placed) return stop();
-    if (document.hidden || playbackFailed.current) return pause();
+    // Keep talking in a background tab. Only a reply that couldn't play needs a tap.
+    if (playbackFailed.current) return pause();
     setState("listening");
   }
 

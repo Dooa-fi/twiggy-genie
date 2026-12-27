@@ -4,7 +4,7 @@ import results from "../../../evals/results.json";
 import { summarize, type EvalResult } from "../../../evals/summary";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { PIPELINES, rupeesPerMinute } from "@/lib/voice-pipelines";
+import { describe, PIPELINES, rupeesPerMinute } from "@/lib/voice-pipelines";
 
 export const metadata = { title: "Evals report" };
 
@@ -86,7 +86,7 @@ export default function EvalsPage() {
               <tbody>
                 {PIPELINES.map((p) => (
                   <tr key={p.id} className="border-b border-line last:border-0">
-                    <td className="p-3"><span className="font-semibold">{p.label}</span><span className="block text-sm text-muted">{p.parts}</span></td>
+                    <td className="p-3"><span className="font-semibold">{p.label}</span><span className="block text-sm text-muted">{describe(p)}</span></td>
                     <td className="p-3 tabular-nums">{rupeesPerMinute(p.perMinute)}</td>
                     <td className="p-3 tabular-nums">₹{Math.round(p.perMinute * 60)}</td>
                     <td className="p-3">

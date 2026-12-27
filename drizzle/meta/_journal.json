@@ -15,6 +15,13 @@
       "when": 1797968177578,
       "tag": "0001_cooking_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798358935077,
+      "tag": "0002_chat_archives",
+      "breakpoints": true
     }
   ]
 }

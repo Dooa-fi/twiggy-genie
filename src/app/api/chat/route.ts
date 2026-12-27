@@ -4,7 +4,7 @@ import { directToolStream, wantsReview } from "@/agent/direct-tools";
 import { voiceSearch } from "@/agent/voice-search";
 import { approvedConfirmation } from "@/agent/consent";
 import { runAgent } from "@/agent/agent";
-import { loadMessages, saveMessages } from "@/agent/history";
+import { archiveChat, loadMessages, saveMessages } from "@/agent/history";
 import { getModel } from "@/agent/model";
 import { createTimer } from "@/agent/timer";
 import type { AgentMessage } from "@/agent/types";
@@ -22,7 +22,7 @@ const input = z.object({
 export const GET = handle(async (request) => ({ messages: await loadMessages(await requireUser(request)) }));
 
 export const DELETE = handle(async (request) => {
-  await saveMessages(await requireUser(request), []);
+  await archiveChat(await requireUser(request));
   return { messages: [] };
 });
 

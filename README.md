@@ -16,6 +16,20 @@ Say *"something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm v
 
 ---
 
+## Try it
+
+Open the [live app](https://twiggymcp.vercel.app) and log in with a test account. The password for all three is `twiggy-demo`.
+
+| Login | Profile |
+| --- | --- |
+| `asha@twiggy.test` | Vegetarian, peanut allergy, Bengaluru, ₹500 budget |
+| `jinal@twiggy.test` | Jain, Mumbai, ₹400 budget |
+| `rohan@twiggy.test` | Eats everything, shellfish allergy, Pune, no budget |
+
+Or sign up with your own diet and allergies. These accounts are shared, so someone may have changed one before you.
+
+---
+
 ## What's inside
 
 | | |
@@ -110,12 +124,11 @@ These rules run on the server, so a confused or tricked AI can't get around them
 
 ## Voice pipelines
 
-Pick one in the menu next to **Talk**. The chained pipelines send your speech to a fast speech-to-text service, run the same chat agent and safety rules as typing, then speak the reply. They cost a fraction of a managed voice agent.
+Pick one in the menu next to **Talk**, which shows what each one hears, thinks and speaks with. The chained pipelines send your speech to a fast speech-to-text service, run the same chat agent and safety rules as typing, then speak the reply. They cost a fraction of a managed voice agent.
 
 | Pipeline | Parts | Per minute | Per hour |
 | --- | --- | --- | --- |
 | Cheapest | Deepgram Nova-3 → Sarvam 105B → Deepgram Aura | ₹0.78 | ₹47 |
-| Fast, Indian voice | Deepgram Nova-3 → Sarvam 105B → Sarvam Bulbul | ₹1.02 | ₹61 |
 | All Sarvam | Sarvam Saaras → Sarvam 105B → Sarvam Bulbul | ₹1.09 | ₹65 |
 | Sarvam Voice Agent | Managed by Sarvam | ₹3.50 | ₹210 |
 | Deepgram Voice Agent | Managed by Deepgram | ₹6.60 | ₹396 |
@@ -173,6 +186,42 @@ Add `SARVAM_API_KEY` to `.env` for chat and voice. The API and MCP server work w
 
 ---
 
+## Feature status
+
+| Requirement | Status |
+| --- | --- |
+| M1 Sign-up, login, profile with address, diet, allergens and budget | ✅ Done. Each cart and order belongs to one user |
+| M2 Search filters, delivery time, menus, carts, order lifecycle, closed restaurants | ✅ Done |
+| M3 MCP server with typed schemas, per-user tokens and the confirmation rule | ✅ Done. Tested from a real MCP client and by `npm run smoke` |
+| M4 Genie: multi-turn edits, one clarifying question, preview and wait for yes | ✅ Done |
+| M5 Guardrails in code: allergens, diet, ₹2,000 second ask, injected text | ✅ Done |
+| M6 Evals script and results | ✅ Done. 47 intents, results above and on the [report page](https://twiggymcp.vercel.app/evals) |
+| G1 Streaming replies with a tool-call trace | ✅ Done |
+| G2 "Your usual" from past orders | ✅ Done |
+| G3 Live order tracking in the chat over SSE | ✅ Done |
+| Bonus: voice, Hinglish, group orders, time-of-day suggestions | ✅ Done |
+| Chat history | ✅ Done. Starting a new chat keeps the old one under ☰ → Chat history |
+| Password reset | ❌ Not built. No email service is configured |
+| Managed Deepgram Voice Agent | ⚙️ Built, off on the live app. Set `ENABLE_DEEPGRAM=true` to offer it |
+
+---
+
+## AI usage log
+
+AI wrote most of the code. The author chose the design, reviewed each change, tested it on the live app and decided what shipped.
+
+| Where | Tool | What it did |
+| --- | --- | --- |
+| Building the app | OpenAI Codex, then Claude Code | Wrote features, tests and docs from the author's instructions |
+| Reviews | Claude Code | Checked the code against the brief, ran security probes on the live app, and fixed what they found: search misses, a cross-site profile change, and a yes that stopped counting after the agent re-asked |
+| Later features | Claude Code | Group orders, manual search, voice pipelines, chat history, the evals page |
+| Inside the app | Sarvam 105B | Genie's language model, for chat and every voice pipeline |
+| Speech | Sarvam Saaras and Bulbul, Deepgram Nova-3 and Aura | Speech to text and text to speech |
+
+The checks that matter don't trust any model. Safety rules run in server code, and the evals judge the real cart and orders in the database.
+
+---
+
 ## Good to know
 
 - Delivery time is prep time plus travel at 25 km/h in a straight line.
@@ -182,4 +231,4 @@ Add `SARVAM_API_KEY` to `.env` for chat and voice. The API and MCP server work w
 - Password reset isn't available yet: no email service is configured, so there's nothing to send the reset link with.
 - Built with Next.js, Postgres, the official MCP SDK, the Vercel AI SDK and Sarvam AI.
 
-<sub>Built with help from Claude and Codex. Architecture, data model and trust boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md).</sub>
+<sub>Architecture, data model and trust boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md).</sub>

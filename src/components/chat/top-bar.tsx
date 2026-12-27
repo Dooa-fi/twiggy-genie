@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, ChevronDown, MapPin, Menu, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
+import { ChartColumn, ChevronDown, MapPin, Menu, MessagesSquare, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { DeveloperButtons } from "@/components/developer/developer-panel";
 import { Logo } from "@/components/ui/logo";
@@ -40,6 +40,7 @@ export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, on
       <button popoverTarget="app-menu" aria-label="Menu" title="Menu" className="btn-bar"><Menu aria-hidden className="size-[18px]" /></button>
       <nav id="app-menu" popover="auto" aria-label="Menu" className="app-menu">
         {loggedIn && <Link href="/account" className="menu-item"><UserRound aria-hidden className="size-[18px]" />Orders and account</Link>}
+        {loggedIn && <Link href="/history" className="menu-item"><MessagesSquare aria-hidden className="size-[18px]" />Chat history</Link>}
         <Link href="/evals" className="menu-item"><ChartColumn aria-hidden className="size-[18px]" />Evals report</Link>
         <ThemeToggle labelled />
       </nav>

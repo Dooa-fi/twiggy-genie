@@ -166,6 +166,17 @@ export async function synthesize(text: string, signal: AbortSignal) {
   return response.arrayBuffer();
 }
 
+/** Splits a reply into whole sentences for speech requests. The first plays alone so audio starts sooner. */
+export function sentences(text: string, max = 240): string[] {
+  const chunks: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?।])\s+/u)) {
+    const last = chunks.at(-1);
+    if (last && chunks.length > 1 && last.length + sentence.length < max) chunks[chunks.length - 1] = `${last} ${sentence}`;
+    else for (let i = 0; i < sentence.length; i += max) chunks.push(sentence.slice(i, i + max));
+  }
+  return chunks.map((c) => c.trim()).filter(Boolean);
+}
+
 /** Unlock one playback context on tap so later replies can play on mobile. */
 export class Speaker {
   readonly context: AudioContext;
@@ -180,10 +191,16 @@ export class Speaker {
   }
 
   say(text: string) {
-    const line = text.replace(/[*_#`]/g, "").replace(/₹\s?([\d,]+)/g, (_, amount) => `${amount.replaceAll(",", "")} rupees`).slice(0, 600);
+    const line = text.replace(/[*_#`]/g, "").replace(/₹\s?([\d,]+)/g, (_, amount) => `${amount.replaceAll(",", "")} rupees`);
+    // Sentence by sentence: the first one plays sooner, and long replies are never cut short.
+    for (const sentence of sentences(line)) this.queue(sentence);
+    return this.last;
+  }
+
+  private queue(line: string) {
     const { signal } = this.controller;
     // Fetch the next sentence during playback but keep the audio in order.
-    if (signal.aborted || !line.trim()) return this.last;
+    if (signal.aborted || !line.trim()) return;
     const audio = synthesize(line, signal).catch(() => null);
     this.last = this.last.then(async () => {
       if (signal.aborted) return;
@@ -196,7 +213,6 @@ export class Speaker {
         if (!signal.aborted) this.onError("Couldn’t play the voice reply. Read it in chat.");
       }
     });
-    return this.last;
   }
 
   async play(data: ArrayBuffer, signal: AbortSignal) {

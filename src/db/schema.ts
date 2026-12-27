@@ -166,6 +166,15 @@ export const chats = pgTable("chats", {
   messages: jsonb("messages").notNull().default([]),
 });
 
+/** Finished conversations, saved when the user starts a new chat. */
+export const chatArchives = pgTable("chat_archives", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  messages: jsonb("messages").notNull(),
+  createdAt,
+}, (t) => [index("chat_archives_user_idx").on(t.userId, t.createdAt)]);
+
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull(),

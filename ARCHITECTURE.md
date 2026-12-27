@@ -68,6 +68,7 @@ erDiagram
   users ||--o{ confirmations : previews
   users ||--o{ orders : places
   users ||--o| chats : has
+  users ||--o{ chat_archives : keeps
   carts ||--o{ cart_items : holds
   restaurants ||--o{ dishes : serves
   dishes ||--o{ cart_items : "is in"
@@ -80,6 +81,8 @@ erDiagram
 - `carts` has one row per user, so there is never a question about which cart is current.
 - `orders.confirmation_id` is required, and unique together with the restaurant. The database itself refuses an order with no confirmation, or a second order for the same restaurant from one confirmation.
 - `order_items` copies the dish name and price, so old orders stay correct when a menu changes.
+- `chats` holds the current conversation. Starting a new chat moves it to `chat_archives`, under a row lock so a double tap archives it once. The newest 30 are kept.
+- `cart_items.added_by` names the friend who added a dish from a group link. A friend can take back only their own dishes.
 
 ## How an order stays safe
 
@@ -89,7 +92,7 @@ erDiagram
 
 **3. Large orders are asked twice.** Above ₹2,000, or over budget, the first `place_order` spends the id, orders nothing and returns a new id with `ASK_AGAIN`.
 
-**4. The agent can't say yes for the user.** `requireConsent` wraps two tools. `place_order` runs only when the user's latest message is a plain yes, and only for the exact ID in the immediately preceding assistant preview or second question. A new preview in that turn blocks placement. Since `ASK_AGAIN` counts as a new question, an order above ₹2,000 always takes two separate yes messages.
+**4. The agent can't say yes for the user.** `requireConsent` wraps two tools. `place_order` runs only when the user's latest message is a plain yes, and only for the exact ID in the latest preview or second question. Replies that only re-ask in words are skipped, but a "no" or "wait" from the user, or any other tool call, ends the search. A new preview in that turn blocks placement. Since `ASK_AGAIN` counts as a new question, an order above ₹2,000 always takes two separate yes messages.
 
 **5. Group orders keep one owner.** `src/lib/group.ts` stores a share link as a hashed, 3-hour row in `tokens`, beside MCP tokens but with a `group:` prefix, so a link can never work as a bearer token. A signed-in friend searches with the stricter diet and both sets of allergens, and adds through `addToCart` on the host's cart. That locks the host's row, so simultaneous adds queue up instead of racing, and each add changes the cart fingerprint, which voids any preview the host already has. Only the host can place the order.
 
