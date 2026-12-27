@@ -92,7 +92,9 @@ export async function runAgent({ user, messages, model, signal, spoken = false }
     maxRetries: 1,
     onEnd: () => mcp.close(),
     onError: ({ error }) => {
-      console.error("Agent failed:", error instanceof Error ? error.name : "Unknown error");
+      // The provider's status and error text say why, and never include the prompt or key.
+      const { statusCode, responseBody } = error as { statusCode?: number; responseBody?: string };
+      console.error("Agent failed:", error instanceof Error ? error.name : "Unknown error", statusCode ?? "", responseBody?.slice(0, 300) ?? "");
       return mcp.close();
     },
     onAbort: () => mcp.close(),

@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { speak, transcribe, voiceServices } from "@/lib/voice";
+import type { AgentMessage } from "@/agent/types";
 
 /** The speech services are paid and remote, so these tests check what we send and how we read the reply. */
 function fakeService(reply: unknown, status = 200) {
@@ -253,4 +254,15 @@ test("direct voice browsing preserves supported filters and defers complex reque
   for (const text of ["Show me spicy dishes without peanuts", "Add two veg meals", "Show me options", "Show me mild food under five hundred for two"]) {
     expect(voiceSearch(text, null)).toBeUndefined();
   }
+});
+
+test("a call ends on a plain goodbye or once an order is placed", async () => {
+  const { isGoodbye, orderPlaced } = await import("@/components/voice/voice-results");
+  for (const text of ["Ok done.", "bas", "हो गया", "Thank you!", "ok bye"]) expect(isGoodbye(text)).toBe(true);
+  for (const text of ["done, add a dosa", "ok", "yes", "bas ek aur"]) expect(isGoodbye(text)).toBe(false);
+  const reply = (output: unknown): AgentMessage => ({ id: "a", role: "assistant", parts: [{
+    type: "dynamic-tool", toolName: "place_order", toolCallId: "1", state: "output-available", input: {}, output,
+  }] });
+  expect(orderPlaced(reply({ structuredContent: { order_id: "ord_1" } }))).toBe(true);
+  expect(orderPlaced(reply({ isError: true, content: [{ type: "text", text: JSON.stringify({ error: { code: "ASK_AGAIN" } }) }] }))).toBe(false);
 });

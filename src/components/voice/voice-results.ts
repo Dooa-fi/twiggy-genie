@@ -8,6 +8,21 @@ export function voiceTools(message?: AgentMessage) {
   return message?.parts.filter((p): p is DynamicToolUIPart => p.type === "dynamic-tool") ?? [];
 }
 
+/** True once this reply holds a placed order, which is when a call can end. */
+export const orderPlaced = (message?: AgentMessage) =>
+  voiceTools(message).some((t) => t.toolName === "place_order" && t.state === "output-available" && !!(readToolResult(t).data as { order_id?: string } | undefined)?.order_id);
+
+const GOODBYES = new Set([
+  "done", "ok done", "okay done", "all done", "that's all", "thats all", "that's it", "thats it", "nothing else", "no that's all",
+  "thanks", "thank you", "ok thanks", "ok thank you", "thank you so much", "bye", "ok bye", "goodbye", "bye bye",
+  "bas", "bas itna hi", "ho gaya", "ok ho gaya", "theek hai bas", "shukriya", "dhanyavaad",
+  "बस", "बस इतना ही", "हो गया", "ठीक है बस", "शुक्रिया", "धन्यवाद", "बाय", "ओके बाय", "थैंक यू", "ओके डन", "डन",
+]);
+
+/** A plain goodbye. Only used when no preview is waiting, so "ok done" there still means yes. */
+export const isGoodbye = (text: string) =>
+  GOODBYES.has(text.toLowerCase().replace(/[.,!?।]+/gu, " ").replace(/\s+/g, " ").trim());
+
 type Option = { dish_id: string; name: string; restaurant: string; price: number; eta_minutes: number };
 
 export function foodOptions(tools: DynamicToolUIPart[], reply: string) {

@@ -16,7 +16,7 @@ import { FoodMascot } from "@/components/start/food-mascot";
 import { PixelBackdrop } from "@/components/start/pixel-backdrop";
 import { DIETS } from "@/components/ui/food-mark";
 import { VoiceSession } from "../voice/voice-session";
-import { spokenAnswer } from "../voice/voice-results";
+import { orderPlaced, spokenAnswer } from "../voice/voice-results";
 import { useVoice, type VoiceServices } from "@/components/voice/use-voice";
 import type { Cart } from "@/lib/cart";
 import { api } from "@/lib/client";
@@ -74,7 +74,7 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
     messages: initialMessages,
     transport,
     onFinish: ({ message, isAbort, isError }) => {
-      if (!isError) void voice.answer(isAbort ? "" : spokenAnswer(message, textOf(message), voice.heard));
+      if (!isError) void voice.answer(isAbort ? "" : spokenAnswer(message, textOf(message), voice.heard), orderPlaced(message));
     },
     onError: (e) => void voice.answer(readChatError(e)),
   });

@@ -12,7 +12,7 @@ import { readToolResult } from "./tool-results";
 import { TrackingCard } from "./tracking-card";
 
 export function textOf(message: AgentMessage): string {
-  return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n").trim();
+  return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n").trim().replace(/^[{}[\]"\s]+$/, "");
 }
 
 type Props = { cart: Cart; message: AgentMessage; latest: boolean; busy: boolean; onSend: (text: string) => void; onYes: () => void; onChange: () => void };

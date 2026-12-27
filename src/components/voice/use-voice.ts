@@ -8,6 +8,7 @@ import { liveInput } from "./live-input";
 import { errorText } from "@/lib/client";
 import { availablePipelines, PIPELINES, type PipelineId, type VoiceServices } from "@/lib/voice-pipelines";
 import { listen, providers, Speaker, synthesize, transcribeClip } from "./speech";
+import { isGoodbye, orderPlaced } from "./voice-results";
 
 export type { VoiceServices };
 const PIPELINE_KEY = "voice-pipeline";
@@ -66,6 +67,8 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
   const interrupted = useRef(false);
   const playback = useRef(0);
   const micVolume = useRef(0);
+  /** Set once an order is placed. The call hangs up after the receipt is read. */
+  const ending = useRef(false);
 
   // Serialize tool runs even when someone starts speaking during a search.
   useEffect(() => {
@@ -136,9 +139,23 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
       pause();
     };
     if (deepgram || managed) {
+      let hangUp: ReturnType<typeof setTimeout> | undefined;
+      session.signal.addEventListener("abort", () => clearTimeout(hangUp), { once: true });
       void realtimeCall(active.context, {
         managed,
-        signal: session.signal, onMessage, onState: setState, onHeard: setHeard, onCaption: setCaption,
+        signal: session.signal,
+        onMessage: message => { onMessage(message); if (orderPlaced(message)) ending.current = true; },
+        // Give the agent a moment to start reading the receipt before hanging up.
+        onState: next => {
+          setState(next);
+          clearTimeout(hangUp);
+          if (next === "listening" && ending.current) hangUp = setTimeout(() => { if (!session.signal.aborted) stop(); }, 1500);
+        },
+        onHeard: text => {
+          setHeard(text);
+          if (!callbacks.current.previewVisible && isGoodbye(text)) stop();
+        },
+        onCaption: setCaption,
         onLevel: setVolume, onError: fail,
       }).catch(fail);
       return;
@@ -167,6 +184,7 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
         }
         setHeard(text);
         setPartial("");
+        if (!callbacks.current.previewVisible && isGoodbye(text)) return stop();
         // An early yes cannot approve a preview that was still being generated.
         if (beforeReply && isYes(text)) {
           setCaption("Please ask me to review the cart before confirming.");
@@ -184,6 +202,7 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
 
   function start() {
     if (speaker.current || ears.current) return;
+    ending.current = false;
     setCaption("");
     setHeard("");
     waiting.current = false;
@@ -226,7 +245,7 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
     void speaker.current?.say(first);
   }
 
-  async function answer(text: string) {
+  async function answer(text: string, placed = false) {
     // A direct menu reply may finish before React renders its first streaming update.
     if (text.length > 100 && /^.{1,90} for ₹\d+\. /i.test(text)) readLead(text);
     waiting.current = false;
@@ -238,7 +257,7 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
     const reply = text.trimStart();
     await active.say(reply.startsWith(lead.current) ? reply.slice(lead.current.length).trim() : text);
     if (active !== speaker.current || id !== playback.current) return;
-    if (demo.current) return stop();
+    if (demo.current || placed) return stop();
     if (document.hidden || playbackFailed.current) return pause();
     setState("listening");
   }
