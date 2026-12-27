@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { Clock, Dices, Flame, History, X, type LucideIcon } from "lucide-react";
+import { Check, Clock, Dices, Flame, History, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Suggestion } from "@/agent/suggestions";
@@ -60,6 +60,7 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
   const [voiceStart, setVoiceStart] = useState(0);
   /** The group link, while friends may be adding to the cart. */
   const [invite, setInvite] = useState("");
+  const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollPane = useRef<HTMLElement>(null);
   const [typed, setTyped] = useState(false);
@@ -155,6 +156,8 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
       const { url } = await api<{ url: string }>("/api/group", "POST");
       setInvite(url);
       await navigator.clipboard?.writeText(url).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 5000);
     } catch {
       setChatError("Couldn’t create an invite link. Try again.");
     }
@@ -243,12 +246,14 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
           location={profile.city ? `${profile.area}, ${profile.city}` : ""}
           cart={{ count: itemCount, total: cart.total, open: cartShown }}
           onTestVoice={user && !busy && !input && voice.state === "off" && voiceServices.speak && typeof window !== "undefined" && !!window.AudioContext ? () => { setVoiceStart(messages.length); return voice.testVoice(); } : undefined} onNewChat={clearChat} onLocation={() => setDialog("delivery")} onCart={toggleCart} onLogin={askToLogIn} onInvite={inviteFriends} />
-        {invite && (
-          <p role="status" className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl bg-soft px-4 py-2 text-sm [overflow-wrap:anywhere] max-sm:mx-4">
-            <span className="flex-1">Link copied. Friends who open it can add to your cart: <a href={invite} className="underline">{invite}</a></span>
-            <button onClick={() => setInvite("")} aria-label="Hide invite link" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-paper"><X aria-hidden className="size-4" /></button>
-          </p>
-        )}
+        <div role="status" className="pointer-events-none fixed top-20 right-4 z-50 sm:right-[3.6vw]">
+          {copied && (
+            <p className="toast pointer-events-auto flex max-w-xs items-start gap-2 rounded-2xl bg-ink px-4 py-3 text-sm text-paper shadow-lg">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-leaf" />
+              <span><b className="block">Link copied</b>Friends who open it can add to your cart. <a href={invite} target="_blank" rel="noreferrer" className="underline">Open it</a></span>
+            </p>
+          )}
+        </div>
 
         <div className={`flex min-h-0 flex-1 flex-col ${chatting ? "" : "overflow-y-auto"}`}>
           {chatting

@@ -63,7 +63,7 @@ export function GroupView({ code, initial }: { code: string; initial: Group | nu
     const mine = group.mine.includes(dishId);
     return (
       <span className="flex items-center">
-        <button disabled={busy || !mine} aria-label={`One less ${label}`} title={mine ? undefined : "Only whoever added it can remove it"} onClick={() => change(dishId, "DELETE")}
+        <button disabled={busy || !mine} aria-label={`One less ${label}`} title={mine ? undefined : `Only ${group.host} or whoever added it can remove it`} onClick={() => change(dishId, "DELETE")}
           className="grid size-11 place-items-center rounded-lg hover:bg-soft disabled:opacity-40"><Minus aria-hidden className="size-4" /></button>
         <span key={quantity} className="cart-count w-7 text-center font-semibold tabular-nums">{quantity}</span>
         <button disabled={busy} aria-label={`One more ${label}`} onClick={() => change(dishId, "POST")}
@@ -75,7 +75,7 @@ export function GroupView({ code, initial }: { code: string; initial: Group | nu
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-3xl">{group.host}&rsquo;s group order</h1>
-      <p className="mt-1 text-muted">Add what you&rsquo;d like. {group.host} reviews and places the order from {group.city}.</p>
+      <p className="mt-1 text-muted">{group.isHost ? "Friends with this link add here. You review and place the order from your cart." : <>Add what you&rsquo;d like. {group.host} reviews and places the order from {group.city}.</>}</p>
 
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Paneer, dosa, biryani…" aria-label="Search dishes" type="search" className="field mt-6 w-full" />
       <p role="alert" className="mt-3 font-semibold text-tomato empty:hidden">{error}</p>

@@ -46,9 +46,9 @@ export async function viewGroup(code: string, guest: User, query?: string) {
   const [cart, results, mine] = await Promise.all([
     getCart(host),
     query ? searchRestaurants(bothOf(host, guest), { query, limit: 8 }) : null,
-    db.select({ id: cartItems.dishId }).from(cartItems).where(and(eq(cartItems.userId, host.id), eq(cartItems.addedBy, guest.id))),
+    db.select({ id: cartItems.dishId }).from(cartItems).where(and(eq(cartItems.userId, host.id), host.id === guest.id ? undefined : eq(cartItems.addedBy, guest.id))),
   ]);
-  return { host: host.name.split(" ")[0], city: host.city, cart, results, mine: mine.map((m) => m.id) };
+  return { host: host.name.split(" ")[0], city: host.city, cart, results, mine: mine.map((m) => m.id), isHost: host.id === guest.id };
 }
 
 export async function addToGroup(code: string, guest: User, dishId: string, quantity: number) {
@@ -60,12 +60,12 @@ export async function addToGroup(code: string, guest: User, dishId: string, quan
   return addToCart(host, dishId, quantity, { addedBy: host.id === guest.id ? undefined : guest.id });
 }
 
-/** A friend can take back one of a dish they added first. Other lines in the cart stay as they are. */
+/** A friend can take back one of a dish they added first. The host can take back anything. */
 export async function removeFromGroup(code: string, guest: User, dishId: string) {
   const host = await hostOf(code);
   return db.transaction(async (tx) => {
     const owner = await lockUser(tx, host.id);
-    const line = and(eq(cartItems.userId, host.id), eq(cartItems.dishId, dishId), eq(cartItems.addedBy, guest.id));
+    const line = and(eq(cartItems.userId, host.id), eq(cartItems.dishId, dishId), host.id === guest.id ? undefined : eq(cartItems.addedBy, guest.id));
     const [item] = await tx.select().from(cartItems).where(line);
     if (!item) throw new AppError("NOT_YOURS", "You can only remove dishes you added.", 403);
     if (item.quantity > 1) await tx.update(cartItems).set({ quantity: item.quantity - 1 }).where(line);

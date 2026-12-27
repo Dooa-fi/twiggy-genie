@@ -131,6 +131,7 @@ button.suggestion:hover { background: var(--color-soft); transform: translateY(-
 @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.48; } }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
+.toast { animation: slide-in 200ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

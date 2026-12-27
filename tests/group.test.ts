@@ -52,6 +52,8 @@ test("the cart says who added what, and friends only take back their own", async
   await expect(removeFromGroup(code, ravi, mine.id)).rejects.toEqual(fails("NOT_YOURS"));
   expect((await removeFromGroup(code, asha, mine.id)).items.find((i) => i.dish_id === mine.id)?.quantity).toBe(1);
   expect((await removeFromGroup(code, asha, mine.id)).items.map((i) => i.dish_id)).toEqual([hosts.id]);
+  expect((await viewGroup(code, host)).mine).toEqual([hosts.id]);
+  expect((await removeFromGroup(code, host, hosts.id)).items).toEqual([]);
 });
 
 test("a new link replaces the old one", async () => {

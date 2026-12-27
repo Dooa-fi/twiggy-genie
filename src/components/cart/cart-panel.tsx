@@ -9,6 +9,7 @@ import type { Cart } from "@/lib/cart";
 import { allergenLabel, DIETS, FoodMark } from "@/components/ui/food-mark";
 import type { Profile } from "@/components/account/profile-fields";
 import { addedAt } from "@/components/group/group-view";
+import { DishSearch } from "./dish-search";
 
 type Props = {
   user: Profile;
@@ -38,6 +39,32 @@ export function CartPanel({ user, cart, onCart, onCheckout, busy, refreshing }: 
     }
   }
 
+  async function add(dishId: string) {
+    setEditing(true);
+    try {
+      onCart(await api<Cart>("/api/cart", "POST", { dish_id: dishId }));
+      setError("");
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setEditing(false);
+    }
+  }
+
+  const control = (dishId: string, name: string) => {
+    const quantity = cart.items.find((i) => i.dish_id === dishId)?.quantity ?? 0;
+    if (!quantity) return <button className="btn-quiet" disabled={editing || busy} onClick={() => add(dishId)}>Add</button>;
+    return (
+      <span className="flex shrink-0 items-center">
+        <button disabled={editing || busy} aria-label={`One less ${name}`} onClick={() => change(dishId, quantity - 1)}
+          className="grid size-11 place-items-center rounded-lg hover:bg-soft disabled:opacity-40">{quantity === 1 ? <Trash2 aria-hidden className="size-4" /> : <Minus aria-hidden className="size-4" />}</button>
+        <span key={quantity} className="cart-count w-6 text-center font-semibold tabular-nums">{quantity}</span>
+        <button disabled={editing || busy} aria-label={`One more ${name}`} onClick={() => add(dishId)}
+          className="grid size-11 place-items-center rounded-lg hover:bg-soft disabled:opacity-40"><Plus aria-hidden className="size-4" /></button>
+      </span>
+    );
+  };
+
   return (
     <div aria-busy={refreshing || editing} className="flex min-h-full flex-col p-5 sm:p-6">
       {(refreshing || editing) && <div role="status" className="cart-progress"><span className="sr-only">Updating cart</span></div>}
@@ -47,7 +74,8 @@ export function CartPanel({ user, cart, onCart, onCheckout, busy, refreshing }: 
         {user.diet === "nonveg" ? "Every kind of food" : `${DIETS[user.diet].label} only`}{user.allergens.length > 0 && `, no ${user.allergens.map(allergenLabel).join(", no ")}`}
       </p>
 
-      {cart.items.length === 0 && <p className="mt-6 text-muted">Tell your agent what you feel like eating and it lands here.</p>}
+      <DishSearch control={control} />
+      {cart.items.length === 0 && <p className="mt-6 text-muted">Tell your agent what you feel like eating, or search above. It lands here.</p>}
 
       {cart.restaurants.map((place) => (
         <section key={place.restaurant_id} className="mt-5">
