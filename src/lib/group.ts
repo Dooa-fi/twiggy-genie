@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, like } from "drizzle-orm";
+import { and, eq, gt, like, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { cartItems, dishes, tokens, users, type Diet, type User } from "@/db/schema";
 import { addToCart, getCart, lockUser } from "./cart";
@@ -17,11 +17,11 @@ const HOURS = 3;
 const linkHash = (code: string) => "group:" + createHash("sha256").update(code).digest("hex");
 const STRICTNESS: Diet[] = ["nonveg", "eggetarian", "veg", "jain"];
 
-/** A new link replaces the host's previous one. */
+/** Links already sent keep working until they expire, so a new one never cuts off a friend. */
 export async function shareCart(host: User) {
   const code = randomBytes(18).toString("base64url");
   await db.transaction(async (tx) => {
-    await tx.delete(tokens).where(and(eq(tokens.userId, host.id), like(tokens.tokenHash, "group:%")));
+    await tx.delete(tokens).where(and(eq(tokens.userId, host.id), like(tokens.tokenHash, "group:%"), lte(tokens.expiresAt, new Date())));
     await tx.insert(tokens).values({ tokenHash: linkHash(code), userId: host.id, expiresAt: new Date(Date.now() + HOURS * 3_600_000) });
   });
   return code;
@@ -46,9 +46,11 @@ export async function viewGroup(code: string, guest: User, query?: string) {
   const [cart, results, mine] = await Promise.all([
     getCart(host),
     query ? searchRestaurants(bothOf(host, guest), { query, limit: 8 }) : null,
-    db.select({ id: cartItems.dishId }).from(cartItems).where(and(eq(cartItems.userId, host.id), host.id === guest.id ? undefined : eq(cartItems.addedBy, guest.id))),
+    db.select().from(cartItems).where(eq(cartItems.userId, host.id)),
   ]);
-  return { host: host.name.split(" ")[0], city: host.city, cart, results, mine: mine.map((m) => m.id), isHost: host.id === guest.id };
+  const isHost = host.id === guest.id;
+  return { host: host.name.split(" ")[0], city: host.city, cart, results, isHost,
+    mine: mine.filter((line) => isHost || friendShare(line, guest.id) > 0).map((line) => line.dishId) };
 }
 
 export async function addToGroup(code: string, guest: User, dishId: string, quantity: number) {
@@ -60,16 +62,28 @@ export async function addToGroup(code: string, guest: User, dishId: string, quan
   return addToCart(host, dishId, quantity, { addedBy: host.id === guest.id ? undefined : guest.id });
 }
 
-/** A friend can take back one of a dish they added first. The host can take back anything. */
+/** Portions of this line a friend added and can take back. Lines from before counts were kept fall back to who added them. */
+function friendShare(line: typeof cartItems.$inferSelect, friendId: string) {
+  const added = line.friendQuantities[friendId] ?? (line.addedBy === friendId ? line.quantity : 0);
+  return Math.min(added, line.quantity);
+}
+
+/** A friend can take back portions they added, even on a line the host started. The host can take back anything. */
 export async function removeFromGroup(code: string, guest: User, dishId: string) {
   const host = await hostOf(code);
   return db.transaction(async (tx) => {
     const owner = await lockUser(tx, host.id);
-    const line = and(eq(cartItems.userId, host.id), eq(cartItems.dishId, dishId), host.id === guest.id ? undefined : eq(cartItems.addedBy, guest.id));
+    const line = and(eq(cartItems.userId, host.id), eq(cartItems.dishId, dishId));
     const [item] = await tx.select().from(cartItems).where(line);
-    if (!item) throw new AppError("NOT_YOURS", "You can only remove dishes you added.", 403);
-    if (item.quantity > 1) await tx.update(cartItems).set({ quantity: item.quantity - 1 }).where(line);
-    else await tx.delete(cartItems).where(line);
+    const share = item && (host.id === guest.id ? item.quantity : friendShare(item, guest.id));
+    if (!item || !share) throw new AppError("NOT_YOURS", "You can only remove dishes you added.", 403);
+    if (item.quantity === 1) await tx.delete(cartItems).where(line);
+    else {
+      const friendQuantities = { ...item.friendQuantities };
+      if (host.id !== guest.id) friendQuantities[guest.id] = share - 1;
+      if (!friendQuantities[guest.id]) delete friendQuantities[guest.id];
+      await tx.update(cartItems).set({ quantity: item.quantity - 1, friendQuantities }).where(line);
+    }
     return getCart(owner, tx);
   });
 }

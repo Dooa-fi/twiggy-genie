@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { rupees } from "@/lib/money";
 import { SHADE_FROM, type Day } from "@/lib/order-calendar";
 import type { Order } from "@/lib/orders";
+import { TrackingCard } from "@/components/chat/tracking-card";
 
 const STATUS_TEXT: Record<Order["status"], string> = {
   PLACED: "Placed", ACCEPTED: "Accepted", PREPARING: "Being prepared", OUT_FOR_DELIVERY: "On the way", DELIVERED: "Delivered", CANCELLED: "Cancelled",
@@ -12,6 +13,7 @@ const SHADES = ["bg-order-0", "bg-order-1", "bg-order-2", "bg-order-3", "bg-orde
 const LATEST = 5;
 
 const dayText = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", ...options }).format(new Date(date));
+const placedAt = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
 const plural = (n: number) => `${n} ${n === 1 ? "order" : "orders"}`;
 
 /** Past orders as a year of squares: the more a day's food cost, the stronger its colour. */
@@ -66,15 +68,22 @@ export function OrderHistory({ weeks, orders }: { weeks: Day[][]; orders: Order[
           <h2 className="mt-6 text-xl" aria-live="polite">{picked ? dayText(picked.date, { weekday: "long", day: "numeric", month: "long" }) : "Latest"}</h2>
           <ul className="mt-1 max-w-3xl divide-y divide-line">
             {shown.map((order) => (
-              <li key={order.order_id} className="flex justify-between gap-4 py-3">
-                <div>
-                  <p className="font-semibold">{order.restaurant.name}</p>
-                  <p className="text-[15px] text-muted">{order.items.map((i) => `${i.quantity} x ${i.name}${i.cooking_note ? ` (Cooking note: ${i.cooking_note})` : ""}`).join(", ")}</p>
-                </div>
-                <p className="shrink-0 text-right">
-                  <span className="tabular-nums">{rupees(order.total)}</span>
-                  <span className="block text-[15px] text-muted">{STATUS_TEXT[order.status]}</span>
-                </p>
+              <li key={order.order_id}>
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none justify-between gap-4 py-3 hover:bg-soft/60">
+                    <div className="min-w-0">
+                      <p className="font-semibold">{order.restaurant.name}</p>
+                      <p className="text-[15px] text-muted">{order.items.map((i) => `${i.quantity} x ${i.name}${i.cooking_note ? ` (Cooking note: ${i.cooking_note})` : ""}`).join(", ")}</p>
+                      <p className="mt-0.5 text-sm text-muted tabular-nums">{placedAt(order.placed_at)} · <span className="font-mono">{order.order_id}</span></p>
+                    </div>
+                    <p className="shrink-0 text-right">
+                      <span className="tabular-nums">{rupees(order.total)}</span>
+                      <span className="block text-[15px] text-muted">{STATUS_TEXT[order.status]}</span>
+                      <span className="block text-sm text-muted underline underline-offset-4 group-open:hidden">Details</span>
+                    </p>
+                  </summary>
+                  <div className="pb-4"><TrackingCard initial={order} /></div>
+                </details>
               </li>
             ))}
           </ul>

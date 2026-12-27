@@ -1,5 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db, type Db } from "@/db";
 import { cartItems, carts, dishes, restaurants, users, type User } from "@/db/schema";
 import { AppError } from "./errors";
@@ -20,18 +19,20 @@ export function assertCapacity(cart: Cart) {
 /** Each restaurant is a separate delivery, so a cart is kept to a few. */
 export const MAX_RESTAURANTS = 3;
 
-const adder = alias(users, "adder");
-
 /** Loads the cart and re-checks every dish, because the profile may have changed since it was added. */
 export async function getCart(user: User, tx: Db = db) {
   const rows = await tx.select().from(cartItems)
     .innerJoin(dishes, eq(cartItems.dishId, dishes.id))
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
-    .leftJoin(adder, eq(cartItems.addedBy, sql`${adder.id}::text`))
     .where(eq(cartItems.userId, user.id))
     .orderBy(asc(cartItems.createdAt), asc(dishes.id));
 
-  const items = rows.map(({ cart_items: item, dishes: dish, restaurants: restaurant, adder: friend }) => ({
+  // Friends who added from a group link, by first name.
+  const friendIds = [...new Set(rows.flatMap(({ cart_items: i }) => [...Object.keys(i.friendQuantities), ...(i.addedBy ? [i.addedBy] : [])]))];
+  const names = new Map(friendIds.length
+    ? (await tx.select({ id: users.id, name: users.name }).from(users).where(inArray(sql`${users.id}::text`, friendIds))).map((u) => [u.id, u.name.split(" ")[0]])
+    : []);
+  const items = rows.map(({ cart_items: item, dishes: dish, restaurants: restaurant }) => ({
     dish_id: dish.id,
     restaurant_id: dish.restaurantId,
     name: dish.name,
@@ -42,8 +43,8 @@ export async function getCart(user: User, tx: Db = db) {
     quantity: item.quantity,
     line_total: dish.price * item.quantity,
     cooking_note: item.cookingNote,
-    /** First name of the friend who added it from a group link. */
-    added_by: friend?.name.split(" ")[0] ?? null,
+    /** First names of friends who added it from a group link. */
+    added_by: [...new Set([item.addedBy, ...Object.keys(item.friendQuantities)])].flatMap((id) => (id && names.get(id)) || []).join(", ") || null,
     added_at: item.createdAt.toISOString(),
     problem: restaurant.city !== user.city
       ? `${restaurant.name} cannot deliver to ${user.city}.`
@@ -117,11 +118,16 @@ export async function addToCart(owner: User, dishId: string, quantity: number, o
     }
 
     await tx.insert(carts).values({ userId: user.id }).onConflictDoNothing();
+    const friend = options.addedBy;
     await tx.insert(cartItems)
-      .values({ userId: user.id, dishId, quantity, cookingNote: options.cookingNote || null, addedBy: options.addedBy })
+      .values({ userId: user.id, dishId, quantity, cookingNote: options.cookingNote || null, addedBy: friend, friendQuantities: friend ? { [friend]: quantity } : {} })
       .onConflictDoUpdate({
         target: [cartItems.userId, cartItems.dishId],
-        set: { quantity: sql`${cartItems.quantity} + ${quantity}`, ...(options.cookingNote ? { cookingNote: options.cookingNote } : {}) },
+        set: {
+          quantity: sql`${cartItems.quantity} + ${quantity}`,
+          ...(options.cookingNote ? { cookingNote: options.cookingNote } : {}),
+          ...(friend ? { friendQuantities: sql`${cartItems.friendQuantities} || jsonb_build_object(${friend}::text, coalesce((${cartItems.friendQuantities} ->> ${friend})::int, 0) + ${quantity})` } : {}),
+        },
       });
     const cart = await getCart(user, tx);
     assertCapacity(cart); // Roll back the entire mutation, including replaceCart.

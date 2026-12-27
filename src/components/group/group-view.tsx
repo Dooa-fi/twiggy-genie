@@ -11,7 +11,8 @@ import { rupees } from "@/lib/money";
 type Group = Awaited<ReturnType<typeof viewGroup>>;
 type Cart = Group["cart"];
 
-export const addedAt = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+// A fixed zone and locale, so the server and the browser render the same text.
+export const addedAt = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 /** A friend's view of a shared cart: search as you type, add, and watch the cart fill up. */
 export function GroupView({ code, initial }: { code: string; initial: Group | null }) {

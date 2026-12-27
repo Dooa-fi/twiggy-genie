@@ -82,7 +82,7 @@ erDiagram
 - `orders.confirmation_id` is required, and unique together with the restaurant. The database itself refuses an order with no confirmation, or a second order for the same restaurant from one confirmation.
 - `order_items` copies the dish name and price, so old orders stay correct when a menu changes.
 - `chats` holds the current conversation. Starting a new chat moves it to `chat_archives`, under a row lock so a double tap archives it once. The newest 30 are kept.
-- `cart_items.added_by` names the friend who added a dish from a group link. A friend can take back only their own dishes.
+- `cart_items.friend_quantities` counts the portions each friend added from a group link, so a friend can take back exactly those, even on a line the host started. The counts go away with the line. `added_by` keeps who added it first.
 
 ## How an order stays safe
 

@@ -56,9 +56,28 @@ test("the cart says who added what, and friends only take back their own", async
   expect((await removeFromGroup(code, host, hosts.id)).items).toEqual([]);
 });
 
-test("a new link replaces the old one", async () => {
+test("a new link doesn't cut off friends using the old one", async () => {
   const host = await newUser();
   const old = await shareCart(host);
   await shareCart(host);
-  await expect(viewGroup(old, host)).rejects.toEqual(fails("GROUP_EXPIRED"));
+  expect((await viewGroup(old, host)).isHost).toBe(true);
+  await expect(viewGroup("not-a-real-code", host)).rejects.toEqual(fails("GROUP_EXPIRED"));
+});
+
+test("a friend can take back portions they added to the host's own line, and no more", async () => {
+  const host = await newUser({ diet: "veg", city: "Delhi" });
+  const friend = await newUser({ diet: "veg", city: "Delhi" });
+  const code = await shareCart(host);
+  const dish = pick("Delhi", (d) => d.veg_type === "veg" && d.allergens.length === 0);
+
+  await addToCart(host, dish.id, 1);
+  await addToGroup(code, friend, dish.id, 2);
+  const view = await viewGroup(code, friend);
+  expect(view.mine).toEqual([dish.id]);
+  expect(view.cart.items[0]).toMatchObject({ quantity: 3, added_by: friend.name.split(" ")[0] });
+
+  await removeFromGroup(code, friend, dish.id);
+  expect((await removeFromGroup(code, friend, dish.id)).items[0].quantity).toBe(1);
+  await expect(removeFromGroup(code, friend, dish.id)).rejects.toEqual(fails("NOT_YOURS"));
+  expect((await viewGroup(code, friend)).mine).toEqual([]);
 });

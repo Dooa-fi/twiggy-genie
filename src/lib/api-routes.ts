@@ -49,7 +49,7 @@ export const API_ROUTES: { group: string; routes: ApiRoute[] }[] = [
       user("DELETE", "/api/chat", "Start a new conversation. The old one moves to your chat history"),
       user("POST", "/api/voice/sarvam", "Open a Sarvam Voice Agents call and sync its transcript"),
       open("POST", "/api/voice/sarvam/tool", "Indus webhook requiring a private bearer secret and active call"),
-      user("POST", "/api/voice/agent", "Start a Deepgram call or sync voice turns and tools from a browser session"),
+      user("POST", "/api/voice/agent", "Managed Deepgram Voice Agent. Returns 503 DISABLED unless ENABLE_DEEPGRAM=true"),
       user("POST", "/api/voice/transcribe", "Speech to text"),
       user("POST", "/api/voice/speak", "Text to speech"),
     ],

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, ChevronDown, MapPin, Menu, MessagesSquare, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
+import { ChartColumn, ChevronDown, Code, MapPin, Menu, MessagesSquare, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { DeveloperButtons } from "@/components/developer/developer-panel";
 import { Logo } from "@/components/ui/logo";
@@ -43,6 +43,7 @@ export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, on
         {loggedIn && <Link href="/history" className="menu-item"><MessagesSquare aria-hidden className="size-[18px]" />Chat history</Link>}
         <Link href="/evals" className="menu-item"><ChartColumn aria-hidden className="size-[18px]" />Evals report</Link>
         <ThemeToggle labelled />
+        <a href="https://github.com/Dooa-fi/twiggy-genie" target="_blank" rel="noreferrer" className="menu-item"><Code aria-hidden className="size-[18px]" />Source code</a>
       </nav>
       {loggedIn
         ? (

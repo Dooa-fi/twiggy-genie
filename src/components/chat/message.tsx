@@ -15,10 +15,10 @@ export function textOf(message: AgentMessage): string {
   return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n").trim().replace(/^[{}[\]"\s]+$/, "");
 }
 
-type Props = { cart: Cart; message: AgentMessage; latest: boolean; busy: boolean; onSend: (text: string) => void; onYes: () => void; onChange: () => void };
+type Props = { cart: Cart; message: AgentMessage; latest: boolean; busy: boolean; /** A reply is streaming, not just a call open. */ streaming: boolean; onSend: (text: string) => void; onYes: () => void; onChange: () => void };
 
 /** One turn of the conversation. A reply shows its steps, then its words, then a card to act on. */
-export function Message({ cart, message, latest, busy, onSend, onYes, onChange }: Props) {
+export function Message({ cart, message, latest, busy, streaming, onSend, onYes, onChange }: Props) {
   if (message.role === "user") {
     return <p className="serve ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-ink px-4.5 py-2.5 whitespace-pre-wrap text-paper">{textOf(message)}</p>;
   }
@@ -44,7 +44,7 @@ export function Message({ cart, message, latest, busy, onSend, onYes, onChange }
 
   return (
     <article className="space-y-3.5">
-      <AgentSteps message={message} working={latest && busy} latest={latest} />
+      <AgentSteps message={message} working={latest && streaming} latest={latest} />
       {textOf(message) && <div className="reply max-w-[62ch] text-lg leading-relaxed"><Markdown disallowedElements={["img"]}>{textOf(message)}</Markdown></div>}
       {preview && !placed && <PreviewCard preview={preview} active={active && !!current} onYes={onYes} onChange={onChange} />}
       {active && snapshot && !current && !placed && (

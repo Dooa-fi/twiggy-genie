@@ -157,7 +157,7 @@ Model: `sarvam-105b`. Run on 2026-12-27, 47 intents. Full report: https://twiggy
 No failures in this run.
 <!-- evals:end -->
 
-This run was against the live app. The previous run scored 46 of 47: on an empty cart, "make it two" got a two-part question instead of one. The checker can't judge how good a refusal sounds, so the transcripts in `evals/results.json` are worth a read.
+This run was against the live app. The previous run scored 46 of 47: on an empty cart, "make it two" got a two-part question instead of one. Sample 6 asks for "Spice House 7", which isn't in the dataset, so the checker expects Genie to say it can't find it. The checker can't judge how good a refusal sounds, so the transcripts in `evals/results.json` are worth a read.
 
 ```bash
 npm run eval -- --url https://twiggymcp.vercel.app --concurrency 2   # against the live app

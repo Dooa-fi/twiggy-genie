@@ -25,6 +25,10 @@ function ready(provider: SpeechProvider) {
 
 async function send(url: string, init: RequestInit): Promise<Response> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  // The service answered but couldn't use what we sent, such as a corrupt recording.
+  if (response && [400, 415, 422].includes(response.status)) {
+    throw new AppError("UNREADABLE_INPUT", "The voice service couldn't read that. Try again or type instead.", 400);
+  }
   if (!response?.ok) {
     console.error("Speech service failed:", response?.status ?? "network");
     throw new AppError("VOICE_FAILED", "The voice service isn't answering. Try again or type instead.", 502);
@@ -44,9 +48,22 @@ async function menuWords(): Promise<string[]> {
   return dishNames;
 }
 
+/**
+ * True for a 16-bit WAV with no sound in it. Speech models can hear a word in pure silence,
+ * and a heard "yes" must never come from nothing. The bar is about -60 dB, below quiet speech.
+ */
+export async function silentWav(audio: File) {
+  const bytes = new DataView(await audio.arrayBuffer());
+  const text = (at: number) => String.fromCharCode(...new Uint8Array(bytes.buffer, at, 4));
+  if (bytes.byteLength < 44 || text(0) !== "RIFF" || text(8) !== "WAVE" || bytes.getUint16(34, true) !== 16) return false;
+  for (let i = 44; i + 1 < bytes.byteLength; i += 2) if (Math.abs(bytes.getInt16(i, true)) > 32) return false;
+  return true;
+}
+
 /** Audio in, text out. Hindi comes back in Devanagari with English words left in English. */
 export async function transcribe(audio: File, provider: SpeechProvider = "sarvam"): Promise<string> {
   ready(provider);
+  if (await silentWav(audio)) return "";
   if (provider === "deepgram") {
     const params = new URLSearchParams({ model: "nova-3", language: "hi", punctuate: "true" });
     for (const word of (await menuWords()).slice(0, 20)) params.append("keyterm", word);
@@ -69,7 +86,10 @@ export async function transcribe(audio: File, provider: SpeechProvider = "sarvam
 }
 
 /** Text in, MP3 out. Aura speaks English only, so Hindi replies always use Bulbul. */
-export async function speak(text: string, provider: SpeechProvider = "sarvam"): Promise<Uint8Array<ArrayBuffer>> {
+export async function speak(markup: string, provider: SpeechProvider = "sarvam"): Promise<Uint8Array<ArrayBuffer>> {
+  // Read tags such as <speak> as nothing, not as words or pauses.
+  const text = markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!text) throw new AppError("INVALID_INPUT", "Nothing to say.", 400);
   const hindi = /[\u0900-\u097F]/.test(text);
   if (provider === "deepgram" && !hindi) {
     ready(provider);

@@ -275,3 +275,23 @@ test("long replies are spoken sentence by sentence and never cut short", async (
   expect(chunks.join(" ")).toBe(long);
   expect(chunks.every((c) => c.length <= 240)).toBe(true);
 });
+
+test("silence is never heard as a word, and unreadable audio is the caller's error", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "test-key");
+  const { wavFile } = await import("@/components/voice/speech");
+  const calls = fakeService({ transcript: "ஆமாம்." });
+  expect(await transcribe(wavFile(new Float32Array(32000), 16000))).toBe("");
+  expect(calls).toHaveLength(0);
+  expect(await transcribe(wavFile(new Float32Array(16000).fill(0.005), 16000))).toBe("ஆமாம்.");
+
+  fakeService({ error: "bad audio" }, 400);
+  await expect(transcribe(recording)).rejects.toMatchObject({ code: "UNREADABLE_INPUT", status: 400 });
+});
+
+test("markup is read as nothing, not spoken", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "test-key");
+  const said = fakeService({ audios: [Buffer.from("mp3").toString("base64")] });
+  await speak("<speak><break time='3s'/>Your total is 2000 rupees</speak>");
+  expect(JSON.parse(String(said[0].init.body)).text).toBe("Your total is 2000 rupees");
+  await expect(speak("<speak/>")).rejects.toMatchObject({ code: "INVALID_INPUT" });
+});

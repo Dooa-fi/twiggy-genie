@@ -50,7 +50,8 @@ export function withCall<T>(callId: string, owner: string | null,
   });
 }
 
+/** Ends only the caller's own call. Another user's call id ends nothing and says so. */
 export async function endCall(callId: string, user: User) {
-  await db.delete(tokens).where(and(eq(tokens.tokenHash, tokenHash(callId)), eq(tokens.userId, user.id)));
-  return { ended: true };
+  const ended = await db.delete(tokens).where(and(eq(tokens.tokenHash, tokenHash(callId)), eq(tokens.userId, user.id))).returning();
+  return { ended: ended.length > 0 };
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "cart_items" ADD COLUMN "friend_quantities" jsonb DEFAULT '{}'::jsonb NOT NULL;

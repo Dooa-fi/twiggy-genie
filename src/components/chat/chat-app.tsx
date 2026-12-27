@@ -86,7 +86,9 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
     if (!text.trim() || busy) return;
     if (!user) {
       sessionStorage.setItem(WAITING_MESSAGE, text.trim());
-      return setDialog("login");
+      // Next frame, so the Enter that sent this can't also submit the empty login form.
+      requestAnimationFrame(() => setDialog("login"));
+      return;
     }
     setTyped(!spoken);
     setChatError("");
@@ -261,7 +263,7 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
               <main ref={scrollPane} className="overscroll-contain fade-top min-h-0 flex-1 [overflow-wrap:anywhere] overflow-y-auto px-4 sm:px-6">
                 <div role="log" aria-label="Conversation" className="mx-auto flex min-h-full max-w-2xl flex-col gap-7 py-6">
                   {messages.map((message, i) => (
-                    <Message key={message.id} cart={cart} message={message} latest={i === messages.length - 1} busy={busy || voice.inCall}
+                    <Message key={message.id} cart={cart} message={message} latest={i === messages.length - 1} busy={busy || voice.inCall} streaming={busy}
                       onSend={send} onYes={() => send(YES)} onChange={askForChange} />
                   ))}
                   {status === "submitted" && messages.at(-1)?.role === "user" && <Waiting />}
