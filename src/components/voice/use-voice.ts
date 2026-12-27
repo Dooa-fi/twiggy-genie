@@ -6,9 +6,11 @@ import type { AgentMessage } from "@/agent/types";
 import { realtimeCall } from "./realtime";
 import { liveInput } from "./live-input";
 import { errorText } from "@/lib/client";
-import { listen, Speaker, synthesize, transcribeClip } from "./speech";
+import { availablePipelines, PIPELINES, type PipelineId, type VoiceServices } from "@/lib/voice-pipelines";
+import { listen, providers, Speaker, synthesize, transcribeClip } from "./speech";
 
-export type VoiceServices = { managed?: boolean; deepgram?: boolean; transcribe: string | null; speak: string | null };
+export type { VoiceServices };
+const PIPELINE_KEY = "voice-pipeline";
 
 export type VoiceState = "off" | "paused" | "opening" | "sample" | "transcribing" | "listening" | "thinking" | "speaking";
 
@@ -27,10 +29,18 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
   const callbacks = useRef({ onDraft, onSaid, previewVisible });
   useEffect(() => { callbacks.current = { onDraft, onSaid, previewVisible }; });
 
-  // False on the server, then the real answer in the browser.
-  const [preferDeepgram, setDeepgram] = useState(false);
-  const deepgram = !!services.deepgram && preferDeepgram;
-  const managed = !!services.managed && !deepgram;
+  const pipelines = availablePipelines(services);
+  const [chosen, setChosen] = useState<PipelineId | null>(null);
+  const saved = useSyncExternalStore(never, () => { try { return localStorage.getItem(PIPELINE_KEY); } catch { return null; } }, () => null);
+  // A saved choice wins, then the managed Sarvam agent, then the cheapest chain.
+  const pipeline = pipelines.find((p) => p.id === (chosen ?? saved)) ?? pipelines.find((p) => p.id === "agent-sarvam") ?? pipelines[0] ?? PIPELINES[2];
+  const deepgram = pipeline.id === "agent-deepgram";
+  const managed = pipeline.id === "agent-sarvam";
+  if (pipeline.speech) Object.assign(providers, pipeline.speech);
+  function choosePipeline(id: PipelineId) {
+    setChosen(id);
+    try { localStorage.setItem(PIPELINE_KEY, id); } catch { /* a private window still works for this visit */ }
+  }
   const supported = useSyncExternalStore(never, () => Boolean((managed || deepgram || (services.transcribe && services.speak && window.MediaRecorder)) && navigator.mediaDevices && window.AudioContext), () => false);
   const [state, setState] = useState<VoiceState>("off");
   const [error, setError] = useState("");
@@ -285,7 +295,7 @@ export function useVoice({ busy, previewVisible, services, onDraft, onSaid, onMe
   }, []);
 
   return {
-    managed, deepgram, setDeepgram, canSwitch: !!services.deepgram && !!services.speak, canDictate: !!services.transcribe,
+    managed, deepgram, pipeline, pipelines, choosePipeline, canDictate: !!services.transcribe,
     supported, state, error, volume, inCall: state !== "off",
     start, conversation: !!mode, caption, pause, resume, isDemo: mode === "demo", dictate, heard, partial, micVolume,
     finishRecording, testVoice, stop, readLead, answer,

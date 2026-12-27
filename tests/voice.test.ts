@@ -40,6 +40,33 @@ test("Sarvam hears dish names and speaks Hindi or English", async () => {
   expect(JSON.parse(String(said[0].init.body)).language_code).toBe("hi-IN");
 });
 
+test("Deepgram hears Hinglish with Nova-3 and speaks English, leaving Hindi to Bulbul", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "test-key");
+  vi.stubEnv("DEEPGRAM_API_KEY", "dg-key");
+  expect(voiceServices()).toMatchObject({ deepgramSpeech: true });
+  const heard = fakeService({ results: { channels: [{ alternatives: [{ transcript: " दो masala dosa " }] }] } });
+  expect(await transcribe(recording, "deepgram")).toBe("दो masala dosa");
+  const url = new URL(heard[0].url);
+  expect([url.hostname, url.searchParams.get("model"), url.searchParams.get("language"), url.searchParams.get("keyterm")]).toEqual(["api.deepgram.com", "nova-3", "hi", "Masala Dosa"]);
+  expect(heard[0].init.body).toBe(recording);
+
+  const said = fakeService({});
+  await speak("Your order is ready", "deepgram");
+  expect(said[0].url).toContain("api.deepgram.com/v1/speak");
+  const hindi = fakeService({ audios: [Buffer.from("mp3").toString("base64")] });
+  await speak("आपका ऑर्डर तैयार है", "deepgram");
+  expect(hindi[0].url).toContain("api.sarvam.ai");
+});
+
+test("each pipeline names its parts and the chains cost a fraction of managed agents", async () => {
+  const { availablePipelines, PIPELINES } = await import("@/lib/voice-pipelines");
+  const cost = Object.fromEntries(PIPELINES.map((p) => [p.id, p.perMinute]));
+  expect(Math.max(cost["chain-deepgram"], cost["chain-mixed"], cost["chain-sarvam"])).toBeLessThan(cost["agent-sarvam"] / 3);
+  expect(availablePipelines({ transcribe: "sarvam", speak: "sarvam" }).map((p) => p.id)).toEqual(["chain-sarvam"]);
+  expect(availablePipelines({ transcribe: "sarvam", speak: "sarvam", deepgramSpeech: true, managed: true }).map((p) => p.id))
+    .toEqual(["chain-deepgram", "chain-mixed", "chain-sarvam", "agent-sarvam"]);
+});
+
 test("a failing speech service gives a plain message", async () => {
   vi.stubEnv("SARVAM_API_KEY", "test-key");
   vi.spyOn(console, "error").mockImplementation(() => {});

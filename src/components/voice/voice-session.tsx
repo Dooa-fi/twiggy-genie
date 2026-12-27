@@ -11,6 +11,7 @@ import { textOf } from "../chat/message";
 import { readToolResult, toolSentence } from "../chat/tool-results";
 import type { useVoice } from "./use-voice";
 import { foodOptions, voiceTools } from "./voice-results";
+import { rupeesPerMinute } from "@/lib/voice-pipelines";
 
 type Voice = ReturnType<typeof useVoice>;
 type Props = { voice: Voice; messages: AgentMessage[]; cart: Cart; cartError: string; onEnd: () => void };
@@ -75,7 +76,7 @@ export function VoiceSession({ voice, messages, cart, cartError, onEnd }: Props)
       <CartFlight message={latest} voice />
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between px-5 pt-5 sm:px-8">
-          <h2 className="flex items-center gap-2 font-semibold"><AudioLines className="size-5 text-accent" />Genie voice<span className="text-xs font-normal text-muted">{voice.deepgram ? "Deepgram" : voice.managed && !voice.isDemo ? "Sarvam Live" : "Sarvam"}</span></h2>
+          <h2 className="flex items-center gap-2 font-semibold"><AudioLines className="size-5 text-accent" />Genie voice<span className="text-xs font-normal text-muted" title={voice.pipeline.parts}>{voice.pipeline.label} · {rupeesPerMinute(voice.pipeline.perMinute)}</span></h2>
           <span className="text-sm text-muted">{voice.isDemo ? "Sample audio" : paused ? "Mic paused" : voice.state === "opening" ? "Connecting…" : voice.state === "speaking" ? "Speaking" : voice.state === "thinking" ? "Thinking…" : "Listening"}</span>
         </header>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4 sm:px-10">

@@ -4,6 +4,7 @@ import { ArrowUp, AudioLines, Mic, Send, SlidersHorizontal, Square, X } from "lu
 import { useEffect, useState, type RefObject } from "react";
 import type { useVoice, VoiceState } from "@/components/voice/use-voice";
 import { VoiceWave } from "@/components/voice/voice-wave";
+import { rupeesPerMinute, type PipelineId } from "@/lib/voice-pipelines";
 
 type Props = {
   value: string;
@@ -41,12 +42,11 @@ export function Composer({ value, onChange, onSend, onStop, busy, voice, diet, o
               <button type="button" onClick={onPreferences} title="Food preferences" className="food-preferences btn mr-auto px-2 text-sm font-medium sm:px-3 text-muted hover:bg-soft hover:text-ink">
                 <SlidersHorizontal aria-hidden className="size-[18px]" /><span className="truncate">{diet || "Preferences"}</span>{diet && <span className="sr-only">. Change food preferences</span>}
               </button>
-              {voice.supported && voice.canSwitch && !busy && (
-                <select aria-label="Talk provider" value={voice.deepgram ? "deepgram" : "sarvam"}
-                  className="min-w-0 max-w-20 bg-transparent text-xs text-muted"
-                  onChange={e => voice.setDeepgram(e.target.value === "deepgram")}>
-                  <option value="deepgram">Deepgram</option>
-                  <option value="sarvam">Sarvam</option>
+              {voice.supported && voice.pipelines.length > 1 && !busy && (
+                <select aria-label="Voice pipeline" title={`${voice.pipeline.parts}. About ${rupeesPerMinute(voice.pipeline.perMinute)}.`} value={voice.pipeline.id}
+                  className="min-w-0 max-w-32 truncate rounded-lg bg-transparent py-2 text-xs text-muted hover:bg-soft sm:max-w-60"
+                  onChange={e => voice.choosePipeline(e.target.value as PipelineId)}>
+                  {voice.pipelines.map((p) => <option key={p.id} value={p.id}>{p.label} · {rupeesPerMinute(p.perMinute)}</option>)}
                 </select>
               )}
               {voice.supported && voice.canDictate && (

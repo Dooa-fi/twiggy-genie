@@ -4,7 +4,7 @@
 
 **Order food from any AI assistant, safely.**
 
-[**Live app**](https://twiggymcp.vercel.app) · [How it works](ARCHITECTURE.md) · [Voice setup](docs/sarvam-voice.md)
+[**Live app**](https://twiggymcp.vercel.app) · [Evals report](https://twiggymcp.vercel.app/evals) · [How it works](ARCHITECTURE.md) · [Voice setup](docs/sarvam-voice.md)
 
 <img src="docs/start.webp" alt="Twiggy Genie home screen" width="720" />
 
@@ -23,7 +23,7 @@ Say *"something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm v
 | 🍛 **Commerce API** | Restaurants, menus, carts and orders, with live order status from placed to delivered |
 | 🔌 **MCP server** | The same catalogue and cart as tools any AI assistant can use, one login per user |
 | 💬 **Genie** | A chat app with streaming replies, visible tool calls, a live cart and order tracking |
-| 🎙️ **Voice** | Talk to Genie in English, Hindi or Hinglish |
+| 🎙️ **Voice** | Talk to Genie in English, Hindi or Hinglish, on the voice pipeline you pick |
 | 👥 **Group orders** | Share a link, friends add their dishes, you confirm once |
 | 🕐 **Smart suggestions** | Ideas that fit the time of day, and your usual order |
 
@@ -108,12 +108,28 @@ These rules run on the server, so a confused or tricked AI can't get around them
 
 ---
 
+## Voice pipelines
+
+Pick one in the menu next to **Talk**. The chained pipelines send your speech to a fast speech-to-text service, run the same chat agent and safety rules as typing, then speak the reply. They cost a fraction of a managed voice agent.
+
+| Pipeline | Parts | Per minute | Per hour |
+| --- | --- | --- | --- |
+| Cheapest | Deepgram Nova-3 → Sarvam 105B → Deepgram Aura | ₹0.78 | ₹47 |
+| Fast, Indian voice | Deepgram Nova-3 → Sarvam 105B → Sarvam Bulbul | ₹1.02 | ₹61 |
+| All Sarvam | Sarvam Saaras → Sarvam 105B → Sarvam Bulbul | ₹1.09 | ₹65 |
+| Sarvam Voice Agent | Managed by Sarvam | ₹3.50 | ₹210 |
+| Deepgram Voice Agent | Managed by Deepgram | ₹6.60 | ₹396 |
+
+That's 69 to 78% cheaper than Sarvam's managed agent. Estimates use list prices and a typical ordering minute: about 35 seconds of you talking and 360 characters of reply. The math lives in [`voice-pipelines.ts`](src/lib/voice-pipelines.ts), and measured speeds are in the [evals report](https://twiggymcp.vercel.app/evals). Aura speaks English only, so Hindi replies always use Bulbul. The Deepgram Voice Agent shows up only when `ENABLE_DEEPGRAM=true`.
+
+---
+
 ## Evals
 
 `npm run eval` runs the 40 sample requests plus 7 extra ones through the real chat, then checks the actual cart and orders instead of trusting the AI's reply.
 
 <!-- evals:start -->
-Model: `sarvam-105b`. Run on 2026-12-27, 47 intents.
+Model: `sarvam-105b`. Run on 2026-12-27, 47 intents. Full report: https://twiggymcp.vercel.app/evals
 
 | Metric | Result |
 | --- | --- |

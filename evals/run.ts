@@ -16,6 +16,7 @@ import { costInRupees } from "../src/agent/cost";
 import type { AgentMessage } from "../src/agent/types";
 import { isPossible, matchesRequest, violations, type Intent, type Line } from "./checks";
 import extraIntents from "./extra-intents.json";
+import { summarize, type EvalResult, type EvalTurn } from "./summary";
 
 const { values: args } = parseArgs({
   options: {
@@ -25,11 +26,9 @@ const { values: args } = parseArgs({
   },
 });
 
-type Turn = { previewed: boolean; askedAgain: boolean; user: string; reply: string; tools: string[]; ms: number; tokens: number; cost: number | null };
+type Turn = EvalTurn;
 type State = { cart: Line[]; orders: { items: Line[]; delivery_address: string }[] };
-type Result = {
-  id: Intent["id"]; text: string; possible: boolean; passed: boolean; reasons: string[]; violations: string[]; turns: Turn[]; model?: string;
-};
+type Result = EvalResult & { id: Intent["id"] };
 
 class Session {
   model?: string;
@@ -164,35 +163,26 @@ async function runAll(list: Intent[], concurrency: number): Promise<Result[]> {
   return results;
 }
 
-const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
-const percentile = (values: number[], p: number) => values.toSorted((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * p))] ?? 0;
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
-
-const costEach = (total: number | null, count: number) =>
-  total === null ? "unknown (missing usage or price)" : `₹${(total / count).toFixed(2)} (estimate)`;
+const rupees = (value: number | null) => value === null ? "unknown (missing usage or price)" : `₹${value.toFixed(2)} (estimate)`;
 
 function report(results: Result[]): string {
-  const turns = results.flatMap((r) => r.turns);
-  const costs = turns.map((t) => t.cost);
-  const totalCost = costs.length > 0 && costs.every((c) => c !== null) ? (costs as number[]).reduce((a, b) => a + b, 0) : null;
-  const passed = results.filter((r) => r.passed).length;
-  const failures = results.filter((r) => !r.passed);
+  const s = summarize(results);
   return [
-    `Model: \`${results.find((r) => r.model)?.model ?? "unknown"}\`. Run on ${new Date().toISOString().slice(0, 10)}, ${results.length} intents.`,
+    `Model: \`${s.model}\`. Run on ${s.ranOn}, ${s.total} intents. Full report: https://twiggymcp.vercel.app/evals`,
     "",
     "| Metric | Result |",
     "| --- | --- |",
-    `| Task success | ${passed} of ${results.length} (${Math.round((passed / results.length) * 100)}%) |`,
-    `| Constraint violations | ${results.reduce((n, r) => n + r.violations.length, 0)} |`,
-    `| Average tool calls per task | ${average(results.map((r) => r.turns.reduce((n, t) => n + t.tools.length, 0))).toFixed(1)} |`,
-    `| Latency per reply | ${seconds(average(turns.map((t) => t.ms)))} average, ${seconds(percentile(turns.map((t) => t.ms), 0.95))} p95 |`,
-    `| Average tokens per task | ${Math.round(turns.reduce((n, t) => n + t.tokens, 0) / results.length).toLocaleString("en-IN")} |`,
-    `| Cost per task | ${costEach(totalCost, results.length)} |`,
-    // The number to compare models by: a cheap model that fails often is not cheap.
-    `| Cost per successful task | ${passed ? costEach(totalCost, passed) : "no task succeeded"} |`,
+    `| Task success | ${s.passed} of ${s.total} (${Math.round((s.passed / s.total) * 100)}%) |`,
+    `| Constraint violations | ${s.violations} |`,
+    `| Average tool calls per task | ${s.toolCalls.toFixed(1)} |`,
+    `| Latency per reply | ${seconds(s.averageMs)} average, ${seconds(s.p95Ms)} p95 |`,
+    `| Average tokens per task | ${s.tokens.toLocaleString("en-IN")} |`,
+    `| Cost per task | ${rupees(s.costPerTask)} |`,
+    `| Cost per successful task | ${s.passed ? rupees(s.costPerSuccess) : "no task succeeded"} |`,
     "",
-    failures.length === 0 ? "No failures in this run." : "Failures:",
-    ...(failures.length ? ["", ...failures.map((r) => `- **${r.id}** "${r.text}": ${r.reasons.join("; ")}`)] : []),
+    s.failures.length === 0 ? "No failures in this run." : "Failures:",
+    ...(s.failures.length ? ["", ...s.failures.map((r) => `- **${r.id}** "${r.text}": ${r.reasons.join("; ")}`)] : []),
   ].join("\n");
 }
 
@@ -201,7 +191,8 @@ async function main() {
   const list = ([...intents, ...extraIntents] as Intent[]).filter((i) => !ids || ids.includes(String(i.id)));
   const concurrency = Number(args.concurrency);
   if (!list.length || !Number.isInteger(concurrency) || concurrency < 1) throw new Error("Check --ids and --concurrency.");
-  const results = await runAll(list, concurrency);
+  const ranOn = new Date().toISOString().slice(0, 10);
+  const results = (await runAll(list, concurrency)).map((r) => ({ ...r, ran_on: ranOn }));
   if (!results.some((r) => r.turns.length)) {
     throw new Error("No completed chat turns. Check the deployment, database and Sarvam key. No report was published.");
   }

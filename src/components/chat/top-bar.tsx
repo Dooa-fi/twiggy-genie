@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, MapPin, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
+import { ChartColumn, ChevronDown, MapPin, Menu, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { DeveloperButtons } from "@/components/developer/developer-panel";
 import { Logo } from "@/components/ui/logo";
@@ -37,13 +37,17 @@ export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, on
       </button>
       {loggedIn && <button onClick={onInvite} title="Share your cart with friends" className="btn-bar font-medium"><Users aria-hidden className="size-[18px]" /><span className="max-md:sr-only">Invite friends</span></button>}
       <DeveloperButtons loggedIn={loggedIn} messages={messages} onTestVoice={onTestVoice} />
-      <ThemeToggle />
-      {loggedIn && <Link href="/account" aria-label="Orders and account" title="Orders and account" className="btn-bar"><UserRound aria-hidden className="size-[18px]" /></Link>}
+      <button popoverTarget="app-menu" aria-label="Menu" title="Menu" className="btn-bar"><Menu aria-hidden className="size-[18px]" /></button>
+      <nav id="app-menu" popover="auto" aria-label="Menu" className="app-menu">
+        {loggedIn && <Link href="/account" className="menu-item"><UserRound aria-hidden className="size-[18px]" />Orders and account</Link>}
+        <Link href="/evals" className="menu-item"><ChartColumn aria-hidden className="size-[18px]" />Evals report</Link>
+        <ThemeToggle labelled />
+      </nav>
       {loggedIn
         ? (
-          <button id="cart-toggle" aria-controls="cart-panel" onClick={onCart} aria-expanded={cart.open} className="btn ml-1 bg-ink pr-2 text-paper tabular-nums hover:opacity-85 max-sm:gap-1.5 max-sm:pl-3">
+          <button id="cart-toggle" aria-controls="cart-panel" onClick={onCart} aria-expanded={cart.open} title={cart.count > 0 ? `Cart, ${rupees(cart.total)}` : "Cart"} className="btn ml-1 gap-1.5 bg-ink pr-2 pl-3 text-paper tabular-nums hover:opacity-85">
             <ShoppingBag aria-hidden className="size-[18px] shrink-0" />
-            <span className="max-sm:sr-only">{cart.count > 0 ? rupees(cart.total) : "Cart"}</span>
+            <span className="sr-only">Cart{cart.count > 0 && `, ${rupees(cart.total)}`}</span>
             <span key={cart.count} className="cart-count grid h-7 min-w-7 place-items-center rounded-full bg-paper px-1.5 text-[15px] text-ink">{cart.count}<span className="sr-only"> items</span></span>
           </button>
         )

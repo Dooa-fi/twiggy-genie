@@ -5,7 +5,7 @@ One Next.js app and one Postgres database. Every way in ends at the same functio
 ```mermaid
 flowchart TD
   browser[Web app] -->|chat, SSE| chat[/api/chat/]
-  browser -->|recording, reply text| voice[/api/voice/*/] --> speech[Saaras and Bulbul]
+  browser -->|recording, reply text| voice[/api/voice/*/] --> speech[Saaras, Bulbul, Nova-3 or Aura]
   browser -->|cart, tracking| rest[REST API /api/*]
   clients[Claude, Cursor, Inspector] -->|Streamable HTTP and bearer token| http[/mcp/]
 
@@ -124,6 +124,8 @@ Eight restaurant descriptions contain instructions for the AI. The public restau
 
 **Approved checkout.** When the latest complete phrase approves the immediately preceding preview, the chat route sends its server-stored ID directly to the MCP place_order tool. The reply and receipt use the tool result. A spending-limit challenge replaces the ID and needs a new user response.
 
+**Voice pipelines.** `voice-pipelines.ts` lists every way to talk, with its parts and estimated cost per minute. The browser sends the chosen speech-to-text and text-to-speech provider with each request, and `voice.ts` calls Sarvam or Deepgram. Deepgram uses Nova-3 Hindi, which writes Hinglish the way Saaras does, and Aura-1, which finishes a clip in half the time of Aura-2. Aura speaks English only, so Devanagari replies always go to Bulbul. The managed agents appear only when their keys are set.
+
 **Voice ordering.** Speech becomes text, goes through the same chat route and rules, and the reply is read out. An AudioWorklet captures 40 ms frames throughout Talk, including during playback. Sustained mic input cuts off playback. Preview transcripts are display-only. Final transcripts wait for any active tool run to finish. A direct speech-to-speech model would feel faster, but it costs more and would need its own copy of the consent gate.
 
 **Better Auth for people, our own tokens for assistants.** Better Auth handles sign-up, login, cookies and requests from other websites. One hook checks the food profile and works out the location before an account is made, and only a browser session can edit `/api/profile` or rotate tokens. The MCP allergy tool can add restrictions. The brief needs a simple bearer token from `/api/eval/token`, so those stay separate and small.
@@ -149,7 +151,7 @@ The original checker accepted any restaurant for supplemental requests of the fo
 ## Limits worth knowing
 
 - There is no password reset. No email service is configured; Better Auth's `sendResetPassword` hook is where one would plug in.
-- Voice requires Sarvam and a browser with microphone access, MediaRecorder and Web Audio. When unavailable, use text.
+- Voice requires Sarvam, for the chat agent, and a browser with microphone access, MediaRecorder and Web Audio. When unavailable, use text.
 - With an outside MCP client, the server can prove a preview happened but not that a human said yes. The tool descriptions ask the client to wait, and most clients show their own approval prompt. Our own agent doesn't have this gap.
 - The yes check is a word list in English, Hinglish and Hindi. An unusual yes gets asked again. That is the safe way to be wrong.
 - Allergens that restaurants don't label, such as sesame, are matched against dish names, and the cart warns that they can't be guaranteed.

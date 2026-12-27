@@ -1,3 +1,8 @@
+import type { SpeechProvider } from "@/lib/voice-pipelines";
+
+/** The chosen pipeline's speech services. Set by useVoice before each conversation. */
+export const providers: { stt: SpeechProvider; tts: SpeechProvider } = { stt: "sarvam", tts: "sarvam" };
+
 const MIC_BLOCKED = "Allow microphone access in your browser to talk to your agent.";
 const DID_NOT_HEAR = "Couldn't hear that. Try again or type instead.";
 
@@ -143,6 +148,7 @@ export function wavFile(samples: Float32Array, rate: number) {
 export async function transcribeClip(file: File, signal: AbortSignal, allowSilence = false): Promise<string> {
   const form = new FormData();
   form.set("file", file);
+  form.set("provider", providers.stt);
   const response = await fetch("/api/voice/transcribe", { method: "POST", body: form, signal });
   const result = await response.json().catch(() => null);
   if (!response.ok || typeof result?.text !== "string" || (!allowSilence && !result.text.trim())) throw new Error(result?.error?.message ?? DID_NOT_HEAR);
@@ -151,7 +157,7 @@ export async function transcribeClip(file: File, signal: AbortSignal, allowSilen
 
 export async function synthesize(text: string, signal: AbortSignal) {
   const response = await fetch("/api/voice/speak", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal,
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, provider: providers.tts }), signal,
   });
   if (!response.ok) {
     const result = await response.json().catch(() => null);
