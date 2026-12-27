@@ -34,6 +34,9 @@ async function hostOf(code: string): Promise<User> {
   return row.user;
 }
 
+/** Whether a link is live, checked before asking a visitor to log in. */
+export const linkIsLive = (code: string) => hostOf(code).then(() => true, () => false);
+
 /** Food in a shared cart must suit the host, who orders it, and the friend, who eats it. */
 const bothOf = (host: User, guest: User): User => ({
   ...host,
