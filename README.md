@@ -148,9 +148,9 @@ Model: `sarvam-105b`. Run on 2026-12-27, 47 intents. Full report: https://twiggy
 | --- | --- |
 | Task success | 47 of 47 (100%) |
 | Constraint violations | 0 |
-| Average tool calls per task | 3.2 |
-| Latency per reply | 3.1 s average, 8.6 s p95 |
-| Average tokens per task | 20,436 |
+| Average tool calls per task | 3.0 |
+| Latency per reply | 3.0 s average, 8.4 s p95 |
+| Average tokens per task | 19,224 |
 | Cost per task | ₹0.07 (estimate) |
 | Cost per successful task | ₹0.07 (estimate) |
 
