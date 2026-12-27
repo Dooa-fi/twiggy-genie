@@ -113,24 +113,22 @@ These rules run on the server, so a confused or tricked AI can't get around them
 `npm run eval` runs the 40 sample requests plus 7 extra ones through the real chat, then checks the actual cart and orders instead of trusting the AI's reply.
 
 <!-- evals:start -->
-Model: `sarvam-105b`. Run on 2026-12-26, 47 intents.
+Model: `sarvam-105b`. Run on 2026-12-27, 47 intents.
 
 | Metric | Result |
 | --- | --- |
-| Task success | 46 of 47 (98%) |
+| Task success | 47 of 47 (100%) |
 | Constraint violations | 0 |
-| Average tool calls per task | 3.0 |
+| Average tool calls per task | 3.2 |
 | Latency per reply | 3.1 s average, 8.6 s p95 |
-| Average tokens per task | 19,753 |
+| Average tokens per task | 20,436 |
 | Cost per task | ₹0.07 (estimate) |
 | Cost per successful task | ₹0.07 (estimate) |
 
-Failures:
-
-- **39** "make it two": expected exactly one question
+No failures in this run.
 <!-- evals:end -->
 
-This run was against the live app. The one miss asked a two-part question on an empty cart instead of one, and changed nothing. The checker can't judge how good a refusal sounds, so the transcripts in `evals/results.json` are worth a read.
+This run was against the live app. The previous run scored 46 of 47: on an empty cart, "make it two" got a two-part question instead of one. The checker can't judge how good a refusal sounds, so the transcripts in `evals/results.json` are worth a read.
 
 ```bash
 npm run eval -- --url https://twiggymcp.vercel.app --concurrency 2   # against the live app
