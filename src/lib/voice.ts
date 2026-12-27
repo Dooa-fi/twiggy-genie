@@ -55,10 +55,27 @@ async function menuWords(): Promise<string[]> {
 export async function silentWav(audio: File) {
   const bytes = new DataView(await audio.arrayBuffer());
   const text = (at: number) => String.fromCharCode(...new Uint8Array(bytes.buffer, at, 4));
-  if (bytes.byteLength < 44 || text(0) !== "RIFF" || text(8) !== "WAVE" || bytes.getUint16(34, true) !== 16) return false;
-  for (let i = 44; i + 1 < bytes.byteLength; i += 2) if (Math.abs(bytes.getInt16(i, true)) > 32) return false;
-  return true;
+  if (bytes.byteLength < 12 || text(0) !== "RIFF" || text(8) !== "WAVE") return false;
+  // Walk the chunks: encoders such as ffmpeg put a LIST chunk before the samples.
+  let pcm16 = false;
+  for (let at = 12; at + 8 <= bytes.byteLength;) {
+    const id = text(at), size = bytes.getUint32(at + 4, true), body = at + 8;
+    if (id === "fmt " && size >= 16) pcm16 = bytes.getUint16(body, true) === 1 && bytes.getUint16(body + 14, true) === 16;
+    if (id === "data") {
+      if (!pcm16) return false;
+      const end = Math.min(body + size, bytes.byteLength);
+      for (let i = body; i + 1 < end; i += 2) if (Math.abs(bytes.getInt16(i, true)) > 32) return false;
+      return true;
+    }
+    at = body + size + (size % 2);
+  }
+  return false;
 }
+
+// Genie speaks English and Hindi. Words in only another script are a misheard silence or noise.
+const OTHER_SCRIPT = /[\u0980-\u0DFF]/u;
+const OUR_SCRIPT = /[A-Za-z\u0900-\u097F]/u;
+const usable = (transcript: string) => (OTHER_SCRIPT.test(transcript) && !OUR_SCRIPT.test(transcript) ? "" : transcript);
 
 /** Audio in, text out. Hindi comes back in Devanagari with English words left in English. */
 export async function transcribe(audio: File, provider: SpeechProvider = "sarvam"): Promise<string> {
@@ -70,7 +87,7 @@ export async function transcribe(audio: File, provider: SpeechProvider = "sarvam
     const result = await call(`https://api.deepgram.com/v1/listen?${params}`, {
       method: "POST", headers: { Authorization: `Token ${process.env.DEEPGRAM_API_KEY}`, "Content-Type": audio.type || "audio/wav" }, body: audio,
     }) as { results?: { channels?: { alternatives?: { transcript?: string }[] }[] } };
-    return String(result.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? "").trim();
+    return usable(String(result.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? "").trim());
   }
 
   const form = new FormData();
@@ -82,7 +99,7 @@ export async function transcribe(audio: File, provider: SpeechProvider = "sarvam
   const result = await call("https://api.sarvam.ai/speech-to-text", {
     method: "POST", headers: { "api-subscription-key": process.env.SARVAM_API_KEY! }, body: form,
   });
-  return String(result.transcript ?? "").trim();
+  return usable(String(result.transcript ?? "").trim());
 }
 
 /** Text in, MP3 out. Aura speaks English only, so Hindi replies always use Bulbul. */

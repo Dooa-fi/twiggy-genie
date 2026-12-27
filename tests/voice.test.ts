@@ -116,7 +116,7 @@ test.each(["finish", "discard", "long"])("silence does not submit audio before m
   vi.stubGlobal("fetch", upload);
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: stopTrack }] }) } });
   vi.stubGlobal("AudioContext", class {
-    createAnalyser() { return { fftSize: 512, getFloatTimeDomainData: vi.fn(), disconnect: vi.fn() }; }
+    createAnalyser() { return { fftSize: 512, getFloatTimeDomainData: (samples: Float32Array) => samples.fill(0.1), disconnect: vi.fn() }; }
     createMediaStreamSource() { return { connect: vi.fn() }; }
     close() {}
   });
@@ -279,10 +279,22 @@ test("long replies are spoken sentence by sentence and never cut short", async (
 test("silence is never heard as a word, and unreadable audio is the caller's error", async () => {
   vi.stubEnv("SARVAM_API_KEY", "test-key");
   const { wavFile } = await import("@/components/voice/speech");
-  const calls = fakeService({ transcript: "ஆமாம்." });
+  const calls = fakeService({ transcript: "yes" });
   expect(await transcribe(wavFile(new Float32Array(32000), 16000))).toBe("");
   expect(calls).toHaveLength(0);
-  expect(await transcribe(wavFile(new Float32Array(16000).fill(0.005), 16000))).toBe("ஆமாம்.");
+  expect(await transcribe(wavFile(new Float32Array(16000).fill(0.005), 16000))).toBe("yes");
+
+  // ffmpeg writes a LIST chunk before the samples. Its text must not count as sound.
+  const silent = new Uint8Array(await wavFile(new Float32Array(16000), 16000).arrayBuffer());
+  const list = new Uint8Array([...new TextEncoder().encode("LIST"), 26, 0, 0, 0, ...new TextEncoder().encode("INFOISFT\x0e\0\0\0Lavf61.7.100\0\0")]);
+  const ffmpeg = new Uint8Array([...silent.slice(0, 36), ...list, ...silent.slice(36)]);
+  expect(await transcribe(new File([ffmpeg], "silence.wav", { type: "audio/wav" }))).toBe("");
+  expect(calls).toHaveLength(1);
+
+  fakeService({ transcript: "ஆமாம்." });
+  expect(await transcribe(recording)).toBe("");
+  fakeService({ transcript: "हाँ, order कर दो" });
+  expect(await transcribe(recording)).toBe("हाँ, order कर दो");
 
   fakeService({ error: "bad audio" }, 400);
   await expect(transcribe(recording)).rejects.toMatchObject({ code: "UNREADABLE_INPUT", status: 400 });

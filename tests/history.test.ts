@@ -19,3 +19,16 @@ test("a new chat keeps the old one in history, only for its owner", async () => 
   await archiveChat(user);
   expect(await listArchives(user)).toHaveLength(1);
 });
+
+test("picking up a past chat swaps it with the current one", async () => {
+  const [user, other] = await Promise.all([newUser(), newUser()]);
+  await saveMessages(user, [say("user", "biryani for two")]);
+  await archiveChat(user);
+  await saveMessages(user, [say("user", "a dessert under 150")]);
+  const [old] = await listArchives(user);
+
+  await expect(archiveChat(other, old.id)).rejects.toMatchObject({ code: "CHAT_NOT_FOUND" });
+  expect((await archiveChat(user, old.id)).map((m) => m.id)).toEqual(["biryani for two"]);
+  expect((await loadMessages(user)).map((m) => m.id)).toEqual(["biryani for two"]);
+  expect((await listArchives(user)).map((c) => c.title)).toEqual(["a dessert under 150"]);
+});

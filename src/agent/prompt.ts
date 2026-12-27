@@ -3,7 +3,16 @@ import type { User } from "@/db/schema";
 import type { Cart } from "@/lib/cart";
 import type { getUsual } from "@/lib/orders";
 
-type Context = { user: User; cart: Cart; usual: Awaited<ReturnType<typeof getUsual>>; spoken?: boolean; now?: Date };
+type Context = { user: User; cart: Cart; usual: Awaited<ReturnType<typeof getUsual>>; spoken?: boolean; now?: Date; latest?: string };
+
+const HINGLISH = /\b(hai|hain|kya|mujhe|mujhko|chahiye|karo|kar do|kardo|nahi|nahin|bhai|aur|wala|wali|khana|dena|batao|accha|achha|theek|thik|haan|kuch|abhi|jaldi|mera|meri|mein)\b/i;
+
+/** The language to reply in, from the user's latest message. Stated in the prompt so the model doesn't drift. */
+export function replyLanguage(text = ""): string {
+  if (/[\u0900-\u097F]/.test(text)) return "Hindi in Devanagari, keeping English words in English";
+  if (HINGLISH.test(text)) return "Hinglish in Latin letters";
+  return "English only";
+}
 
 export function mealTime(now = new Date()): "breakfast" | "lunch" | "evening snack" | "dinner" | "late night" {
   const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(now));
@@ -64,7 +73,7 @@ When exploring cravings or asking what is available, search using the profile an
 When they choose, ask you to pick, or explicitly want to order, use the cart tools, preview, then say the items, quantities and total before asking for confirmation. If they say no, leave the cart alone and acknowledge it. Never claim an order without a successful place_order result. No markdown. Aim for two short sentences.`;
 
 /** The fixed rules come first so providers can cache them. The user's live state comes last. */
-export function buildPrompt({ user, cart, usual, spoken = false, now = new Date() }: Context): string {
+export function buildPrompt({ user, cart, usual, spoken = false, now = new Date(), latest }: Context): string {
   const cartText = cart.items.length === 0
     ? "empty"
     : `${cart.items.map((i) => `${i.quantity} x ${i.name} (${i.dish_id}, ₹${i.price} each)`).join(", ")} from ${cart.restaurants.map((r) => `${r.name} (${r.restaurant_id})`).join(" and ")}, total ₹${cart.total}`;
@@ -75,5 +84,6 @@ User: ${JSON.stringify(user.name)} in ${user.city}
 Diet: ${user.diet}. Allergens: ${user.allergens.join(", ") || "none"}. Saved budget warning: ${user.budget ? `₹${user.budget}` : "not set"}.
 Meal time in India: ${mealTime(now)}
 Cart: ${cartText}
-Usual order: ${usual ? `${usual.name} (${usual.dish_id}) from ${usual.restaurant}, ordered ${usual.times} time(s). Offer it when it fits an open request.` : "no past orders yet"}${spoken ? `\n${SPOKEN}` : ""}`;
+Usual order: ${usual ? `${usual.name} (${usual.dish_id}) from ${usual.restaurant}, ordered ${usual.times} time(s). Offer it when it fits an open request.` : "no past orders yet"}${spoken ? `\n${SPOKEN}` : ""}
+Reply language for this turn: ${replyLanguage(latest)}.`;
 }

@@ -116,3 +116,10 @@ test.each([false, true])("a spoken approval places exactly once through chat, ov
   const last = (await loadMessages(user)).at(-1);
   expect(last?.parts).toContainEqual(expect.objectContaining({ type: "dynamic-tool", toolName: "place_order", state: "output-available" }));
 });
+
+test("the reply language follows the user's latest message", async () => {
+  const { replyLanguage } = await import("@/agent/prompt");
+  expect(replyLanguage("chinese food, I am allergic to soy")).toBe("English only");
+  expect(replyLanguage("mujhe kuch spicy chahiye")).toBe("Hinglish in Latin letters");
+  expect(replyLanguage("मुझे पनीर चाहिए")).toContain("Devanagari");
+});

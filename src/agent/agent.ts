@@ -65,7 +65,7 @@ export async function runAgent({ user, messages, model, signal, spoken = false }
 
   return streamText({
     model,
-    instructions: buildPrompt({ user, cart, usual, spoken }),
+    instructions: buildPrompt({ user, cart, usual, spoken, latest: messages.findLast((m) => m.role === "user")?.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ") }),
     maxOutputTokens: 3072,
     // Keep recent tool results for edits. Older menus are expensive and may be stale.
     messages: pruneMessages({

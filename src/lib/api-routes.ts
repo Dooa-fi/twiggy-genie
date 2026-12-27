@@ -47,6 +47,7 @@ export const API_ROUTES: { group: string; routes: ApiRoute[] }[] = [
       user("GET", "/api/chat", "The conversation so far"),
       user("POST", "/api/chat", "Send a message and stream the tool calls and reply"),
       user("DELETE", "/api/chat", "Start a new conversation. The old one moves to your chat history"),
+      user("POST", "/api/chat/resume", "Pick up a chat from your history. The current one moves there"),
       user("POST", "/api/voice/sarvam", "Open a Sarvam Voice Agents call and sync its transcript"),
       open("POST", "/api/voice/sarvam/tool", "Indus webhook requiring a private bearer secret and active call"),
       user("POST", "/api/voice/agent", "Managed Deepgram Voice Agent. Returns 503 DISABLED unless ENABLE_DEEPGRAM=true"),

@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db, type Db } from "@/db";
 import { chatArchives, chats, type User } from "@/db/schema";
+import { AppError } from "@/lib/errors";
 import type { AgentMessage } from "./types";
 
 const KEEP_MESSAGES = 40;
@@ -23,12 +24,21 @@ export async function saveMessages(user: User, all: AgentMessage[], store: Db = 
 
 const KEEP_ARCHIVES = 30;
 
-/** Starts a new chat. The finished one is kept, titled by its first request, and the oldest beyond 30 are dropped. */
-export async function archiveChat(user: User) {
-  await db.transaction(async (tx) => {
-    // Locked, so two quick "New chat" taps can't archive the same conversation twice.
+/**
+ * Starts a new chat, or picks up an archived one. The current chat is kept, titled by its first
+ * request, and the oldest beyond 30 are dropped. The chat row is locked, so two quick taps act once.
+ */
+export async function archiveChat(user: User, resume?: string) {
+  return db.transaction(async (tx) => {
+    await tx.insert(chats).values({ userId: user.id }).onConflictDoNothing();
     const [chat] = await tx.select().from(chats).where(eq(chats.userId, user.id)).for("update");
-    const messages = (chat?.messages ?? []) as AgentMessage[];
+    let next: AgentMessage[] = [];
+    if (resume) {
+      const [archived] = await tx.delete(chatArchives).where(and(eq(chatArchives.id, resume), eq(chatArchives.userId, user.id))).returning();
+      if (!archived) throw new AppError("CHAT_NOT_FOUND", "That chat isn't in your history.", 404);
+      next = archived.messages as AgentMessage[];
+    }
+    const messages = chat.messages as AgentMessage[];
     const first = messages.find((m) => m.role === "user")?.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ").trim();
     if (first) {
       await tx.insert(chatArchives).values({ userId: user.id, title: first.length > 80 ? `${first.slice(0, 79)}…` : first, messages });
@@ -36,7 +46,8 @@ export async function archiveChat(user: User) {
         .orderBy(desc(chatArchives.createdAt)).offset(KEEP_ARCHIVES);
       for (const { id } of old) await tx.delete(chatArchives).where(eq(chatArchives.id, id));
     }
-    await saveMessages(user, [], tx);
+    await saveMessages(user, next, tx);
+    return next;
   });
 }
 

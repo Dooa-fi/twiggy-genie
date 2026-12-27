@@ -76,7 +76,9 @@ async function record(stream: MediaStream, context: AudioContext, { onVolume, si
   });
   recorder.ondataavailable = (event) => chunks.push(event.data);
   const stop = () => { if (recorder.state !== "inactive") recorder.stop(); };
-  const stopWatching = watchVolume(context, context.createMediaStreamSource(stream), onVolume);
+  // A dictation that never rose above room noise isn't uploaded. Speech models can hear words in silence.
+  let loudest = 0;
+  const stopWatching = watchVolume(context, context.createMediaStreamSource(stream), (volume) => { loudest = Math.max(loudest, volume); onVolume(volume); });
   signal.addEventListener("abort", stop);
   finish.addEventListener("abort", stop);
   try {
@@ -90,7 +92,7 @@ async function record(stream: MediaStream, context: AudioContext, { onVolume, si
     finish.removeEventListener("abort", stop);
   }
   if (signal.aborted) return null;
-  if (!finish.aborted || !chunks.some((chunk) => chunk.size)) throw new Error(DID_NOT_HEAR);
+  if (!finish.aborted || !chunks.some((chunk) => chunk.size) || loudest < 0.05) throw new Error(DID_NOT_HEAR);
   const type = (recorder.mimeType || chunks[0]?.type || "audio/webm").split(";")[0];
   return new File(chunks, `speech.${type.split("/")[1]}`, { type });
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { loadArchive } from "@/agent/history";
+import { ContinueChat } from "@/components/account/continue-chat";
 import { toolSentence } from "@/components/chat/tool-results";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -34,6 +35,7 @@ export default async function PastChatPage({ params }: PageProps<"/history/[id]"
             );
           })}
         </div>
+        <ContinueChat id={chat.id} />
       </main>
     </>
   );
