@@ -46,6 +46,11 @@ export function bearerToken(request: Request): string | null {
 export async function getUser(request?: Request): Promise<User | null> {
   const token = request && bearerToken(request);
   if (token) return userFromToken(token);
+  // A login cookie only counts for changes made from this site.
+  const origin = request?.headers.get("origin");
+  if (origin && !["GET", "HEAD"].includes(request!.method) && URL.parse(origin)?.host !== request!.headers.get("host")) {
+    throw new AppError("INVALID_ORIGIN", "Requests from other websites are refused.", 403);
+  }
   const session = await auth.api.getSession({ headers: await headers() });
   return session && findUser(session.user.id);
 }
