@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, like } from "drizzle-orm";
 import { db } from "@/db";
-import { dishes, tokens, users, type Diet, type User } from "@/db/schema";
-import { addToCart, getCart } from "./cart";
+import { cartItems, dishes, tokens, users, type Diet, type User } from "@/db/schema";
+import { addToCart, getCart, lockUser } from "./cart";
 import { AppError } from "./errors";
 import { dishProblem, normalizeAllergens } from "./guardrails";
 import { searchRestaurants } from "./search";
@@ -43,8 +43,12 @@ const bothOf = (host: User, guest: User): User => ({
 
 export async function viewGroup(code: string, guest: User, query?: string) {
   const host = await hostOf(code);
-  const [cart, results] = await Promise.all([getCart(host), query ? searchRestaurants(bothOf(host, guest), { query, limit: 8 }) : null]);
-  return { host: host.name.split(" ")[0], city: host.city, cart, results };
+  const [cart, results, mine] = await Promise.all([
+    getCart(host),
+    query ? searchRestaurants(bothOf(host, guest), { query, limit: 8 }) : null,
+    db.select({ id: cartItems.dishId }).from(cartItems).where(and(eq(cartItems.userId, host.id), eq(cartItems.addedBy, guest.id))),
+  ]);
+  return { host: host.name.split(" ")[0], city: host.city, cart, results, mine: mine.map((m) => m.id) };
 }
 
 export async function addToGroup(code: string, guest: User, dishId: string, quantity: number) {
@@ -53,5 +57,19 @@ export async function addToGroup(code: string, guest: User, dishId: string, quan
   if (!dish) throw new AppError("DISH_NOT_FOUND", `No dish has the id ${dishId}.`, 404);
   const problem = dishProblem(dish, bothOf(host, guest));
   if (problem) throw new AppError(problem.code, problem.message.replace("this user's", "your group's"), 422);
-  return addToCart(host, dishId, quantity);
+  return addToCart(host, dishId, quantity, { addedBy: host.id === guest.id ? undefined : guest.id });
+}
+
+/** A friend can take back one of a dish they added first. Other lines in the cart stay as they are. */
+export async function removeFromGroup(code: string, guest: User, dishId: string) {
+  const host = await hostOf(code);
+  return db.transaction(async (tx) => {
+    const owner = await lockUser(tx, host.id);
+    const line = and(eq(cartItems.userId, host.id), eq(cartItems.dishId, dishId), eq(cartItems.addedBy, guest.id));
+    const [item] = await tx.select().from(cartItems).where(line);
+    if (!item) throw new AppError("NOT_YOURS", "You can only remove dishes you added.", 403);
+    if (item.quantity > 1) await tx.update(cartItems).set({ quantity: item.quantity - 1 }).where(line);
+    else await tx.delete(cartItems).where(line);
+    return getCart(owner, tx);
+  });
 }

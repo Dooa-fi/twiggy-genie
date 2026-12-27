@@ -114,6 +114,8 @@ export const cartItems = pgTable("cart_items", {
   dishId: text("dish_id").notNull().references(() => dishes.id),
   quantity: integer("quantity").notNull(),
   cookingNote: text("cooking_note"),
+  /** The id of a friend who added this from a group link. Empty when the owner added it. */
+  addedBy: text("added_by"),
   createdAt,
 }, (t) => [primaryKey({ columns: [t.userId, t.dishId] })]);
 

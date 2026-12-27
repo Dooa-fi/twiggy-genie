@@ -58,6 +58,8 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
   /** What a guest picks before they have an account. Sign-up starts from it. */
   const [guestChoices, setGuestChoices] = useState<ProfileChanges>({});
   const [voiceStart, setVoiceStart] = useState(0);
+  /** The group link, while friends may be adding to the cart. */
+  const [invite, setInvite] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollPane = useRef<HTMLElement>(null);
   const [typed, setTyped] = useState(false);
@@ -148,6 +150,23 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
     });
   }, []);
 
+  async function inviteFriends() {
+    try {
+      const { url } = await api<{ url: string }>("/api/group", "POST");
+      setInvite(url);
+      await navigator.clipboard?.writeText(url).catch(() => {});
+    } catch {
+      setChatError("Couldn’t create an invite link. Try again.");
+    }
+  }
+
+  // Friends add from the shared link, so keep the cart fresh while it is out.
+  useEffect(() => {
+    if (!invite) return;
+    const timer = setInterval(refreshCart, 8000);
+    return () => clearInterval(timer);
+  }, [invite, refreshCart]);
+
   async function saveProfile(changes: ProfileChanges) {
     if (!user) return setGuestChoices({ ...guestChoices, ...changes });
     await api("/api/profile", "PATCH", changes);
@@ -223,7 +242,13 @@ export function ChatApp({ user, initialMessages, initialCart, suggestions, voice
         <TopBar loggedIn={user !== null} messages={messages} busy={busy || voice.inCall}
           location={profile.city ? `${profile.area}, ${profile.city}` : ""}
           cart={{ count: itemCount, total: cart.total, open: cartShown }}
-          onTestVoice={user && !busy && !input && voice.state === "off" && voiceServices.speak && typeof window !== "undefined" && !!window.AudioContext ? () => { setVoiceStart(messages.length); return voice.testVoice(); } : undefined} onNewChat={clearChat} onLocation={() => setDialog("delivery")} onCart={toggleCart} onLogin={askToLogIn} />
+          onTestVoice={user && !busy && !input && voice.state === "off" && voiceServices.speak && typeof window !== "undefined" && !!window.AudioContext ? () => { setVoiceStart(messages.length); return voice.testVoice(); } : undefined} onNewChat={clearChat} onLocation={() => setDialog("delivery")} onCart={toggleCart} onLogin={askToLogIn} onInvite={inviteFriends} />
+        {invite && (
+          <p role="status" className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl bg-soft px-4 py-2 text-sm [overflow-wrap:anywhere] max-sm:mx-4">
+            <span className="flex-1">Link copied. Friends who open it can add to your cart: <a href={invite} className="underline">{invite}</a></span>
+            <button onClick={() => setInvite("")} aria-label="Hide invite link" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-paper"><X aria-hidden className="size-4" /></button>
+          </p>
+        )}
 
         <div className={`flex min-h-0 flex-1 flex-col ${chatting ? "" : "overflow-y-auto"}`}>
           {chatting

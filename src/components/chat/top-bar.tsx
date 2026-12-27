@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, MapPin, ShoppingBag, SquarePen, UserRound } from "lucide-react";
+import { ChevronDown, MapPin, ShoppingBag, SquarePen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { DeveloperButtons } from "@/components/developer/developer-panel";
 import { Logo } from "@/components/ui/logo";
@@ -20,9 +20,10 @@ type Props = {
   onCart: () => void;
   onTestVoice?: () => void;
   onLogin: () => void;
+  onInvite: () => void;
 };
 
-export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, onLocation, onCart, onLogin, onTestVoice }: Props) {
+export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, onLocation, onCart, onLogin, onInvite, onTestVoice }: Props) {
   return (
     <header className="app-header flex flex-wrap items-center gap-0.5 px-2 py-3 text-sm sm:gap-2 sm:px-[3.6vw] sm:py-5">
       <Logo onNewChat={onNewChat} busy={busy} />
@@ -34,6 +35,7 @@ export function TopBar({ loggedIn, messages, busy, location, cart, onNewChat, on
         <span className="truncate max-md:sr-only">{location || "Choose location"}</span>
         <ChevronDown aria-hidden className="size-4 shrink-0 max-md:hidden" />
       </button>
+      {loggedIn && <button onClick={onInvite} title="Share your cart with friends" className="btn-bar font-medium"><Users aria-hidden className="size-[18px]" /><span className="max-md:sr-only">Invite friends</span></button>}
       <DeveloperButtons loggedIn={loggedIn} messages={messages} onTestVoice={onTestVoice} />
       <ThemeToggle />
       {loggedIn && <Link href="/account" aria-label="Orders and account" title="Orders and account" className="btn-bar"><UserRound aria-hidden className="size-[18px]" /></Link>}

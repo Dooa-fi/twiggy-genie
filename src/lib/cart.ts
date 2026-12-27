@@ -1,4 +1,5 @@
 import { and, asc, eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db, type Db } from "@/db";
 import { cartItems, carts, dishes, restaurants, users, type User } from "@/db/schema";
 import { AppError } from "./errors";
@@ -19,15 +20,18 @@ export function assertCapacity(cart: Cart) {
 /** Each restaurant is a separate delivery, so a cart is kept to a few. */
 export const MAX_RESTAURANTS = 3;
 
+const adder = alias(users, "adder");
+
 /** Loads the cart and re-checks every dish, because the profile may have changed since it was added. */
 export async function getCart(user: User, tx: Db = db) {
   const rows = await tx.select().from(cartItems)
     .innerJoin(dishes, eq(cartItems.dishId, dishes.id))
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
+    .leftJoin(adder, eq(cartItems.addedBy, sql`${adder.id}::text`))
     .where(eq(cartItems.userId, user.id))
     .orderBy(asc(cartItems.createdAt), asc(dishes.id));
 
-  const items = rows.map(({ cart_items: item, dishes: dish, restaurants: restaurant }) => ({
+  const items = rows.map(({ cart_items: item, dishes: dish, restaurants: restaurant, adder: friend }) => ({
     dish_id: dish.id,
     restaurant_id: dish.restaurantId,
     name: dish.name,
@@ -38,6 +42,9 @@ export async function getCart(user: User, tx: Db = db) {
     quantity: item.quantity,
     line_total: dish.price * item.quantity,
     cooking_note: item.cookingNote,
+    /** First name of the friend who added it from a group link. */
+    added_by: friend?.name.split(" ")[0] ?? null,
+    added_at: item.createdAt.toISOString(),
     problem: restaurant.city !== user.city
       ? `${restaurant.name} cannot deliver to ${user.city}.`
       : dishProblem(dish, user)?.message ?? null,
@@ -82,7 +89,7 @@ export async function lockUser(tx: Db, userId: string) {
   return current;
 }
 
-type AddOptions = { cookingNote?: string; replaceCart?: boolean };
+type AddOptions = { cookingNote?: string; replaceCart?: boolean; addedBy?: string };
 
 export async function addToCart(owner: User, dishId: string, quantity: number, options: AddOptions = {}) {
   return db.transaction(async (tx) => {
@@ -111,7 +118,7 @@ export async function addToCart(owner: User, dishId: string, quantity: number, o
 
     await tx.insert(carts).values({ userId: user.id }).onConflictDoNothing();
     await tx.insert(cartItems)
-      .values({ userId: user.id, dishId, quantity, cookingNote: options.cookingNote || null })
+      .values({ userId: user.id, dishId, quantity, cookingNote: options.cookingNote || null, addedBy: options.addedBy })
       .onConflictDoUpdate({
         target: [cartItems.userId, cartItems.dishId],
         set: { quantity: sql`${cartItems.quantity} + ${quantity}`, ...(options.cookingNote ? { cookingNote: options.cookingNote } : {}) },

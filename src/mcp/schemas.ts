@@ -80,6 +80,8 @@ export const cart = z.object({
     quantity: z.number(),
     line_total: z.number(),
     cooking_note: z.string().nullable(),
+    added_by: z.string().nullable().describe("A friend who added this from a group order link"),
+    added_at: z.string(),
     problem: z.string().nullable().describe("Why this dish is no longer safe for the user"),
   })),
   total: z.number().describe("Rupees. There are no extra fees."),

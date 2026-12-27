@@ -38,6 +38,7 @@ export const API_ROUTES: { group: string; routes: ApiRoute[] }[] = [
       user("POST", "/api/group", "Share your cart as a link friends can add to"),
       user("GET", "/api/group/[code]", "The shared cart, and ?q= search safe for you and the host"),
       user("POST", "/api/group/[code]", "Add a dish to the shared cart"),
+      user("DELETE", "/api/group/[code]", "Take back one of a dish you added"),
     ],
   },
   {
